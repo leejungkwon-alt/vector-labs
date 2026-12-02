@@ -6,15 +6,15 @@
   "AXIS_MODULES": {
     "outward": {
       "label": "Reaching outward",
-      "body": "Your chart leans outward. You settle into things most easily when you start, move, and bump into the world."
+      "body": "People give you energy, so this chart leans outward. Starting things and moving feels easier."
     },
     "inward": {
       "label": "Gathering inward",
-      "body": "Your chart leans inward. You do best when you sort things out alone and move once it feels certain."
+      "body": "Sorting things out alone feels easier for this chart. You move once your mind settles."
     },
     "balanced": {
       "label": "Both sides at once",
-      "body": "Your chart doesn't lean hard either way. Some days you step out, some days you pull back."
+      "body": "Your chart is hard to call one side. Some days you step out, some days you pull back."
     }
   },
   "LINK": {
@@ -24,11 +24,25 @@
     },
     "contrast": {
       "headline": "Your chart and your MBTI disagree",
-      "body": "Your chart says outward, but you may feel recharged on the inside. You might have shaped your outside to fit a role, or a different side comes out when you're comfortable."
+      "body": "Your chart may point one way, but you may feel the other. Both can be true. Roles can shape how you show up."
     },
     "balanced": {
       "headline": "Hard to pin to one side",
       "body": "Neither one points firmly one way. It may sit better as a range you move around than a fixed label."
+    }
+  },
+  "LINK_VARIANTS": {
+    "outward_E": {
+      "body": "Your inborn pull and your current style point the same way. Much of what you do likely comes naturally. When you feel energized, ride that flow."
+    },
+    "outward_I": {
+      "body": "Your chart leans outward, yet you feel more inward now. Roles may have made a quieter style feel familiar. Both can be true. Sometimes raise your hand first for something you care about."
+    },
+    "inward_I": {
+      "body": "Your inborn pull and your current style look alike. You probably know that quiet time recharges you. Try not to put it off."
+    },
+    "inward_E": {
+      "body": "Your chart leans toward quiet sorting-out, yet you move among people now. Your role may have shaped that. Both can be true. Set aside time to sort things out alone."
     }
   },
   "DAY_STEM_OVERLAY": {

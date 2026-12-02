@@ -1039,6 +1039,14 @@ def write_mbti_contrast_section(
     axis = (pack.get("AXIS_MODULES") or {}).get(label, {})
     link_key = _contrast_link_key(mbti, label)
     link = (pack.get("LINK") or {}).get(link_key, {})
+    # link_body 는 사주 방향 × MBTI E/I 조합별 문구를 쓴다(방향 중립 LINK.contrast.body
+    # 한 문장으로는 'inward 사주 + E' 같은 조합에서 카드 안 문장이 어긋났다).
+    # 해당 조합 문구가 없거나 사주가 balanced 면 기존 LINK[link_key]["body"] 로 폴백한다.
+    link_body = link.get("body", "")
+    if label in ("outward", "inward"):
+        variant_key = f"{label}_{'E' if mbti[0].upper() == 'E' else 'I'}"
+        variant = (pack.get("LINK_VARIANTS") or {}).get(variant_key) or {}
+        link_body = variant.get("body", link_body)
 
     day_stem = ((profile.get("pillars") or {}).get("day_pillar") or "")[:1]
     overlay = (pack.get("DAY_STEM_OVERLAY") or {}).get(day_stem, "")
@@ -1065,7 +1073,7 @@ def write_mbti_contrast_section(
         "summary": axis.get("body", ""),
         "link_key": link_key,
         "link_headline": link.get("headline", ""),
-        "link_body": link.get("body", ""),
+        "link_body": link_body,
         "day_stem_overlay": overlay,
         "hour_signals_excluded": verdict["hour_signals_excluded"],
         "hourly_notice": pack.get("HOURLY_NOTICE", "") if verdict["hour_signals_excluded"] else "",

@@ -195,7 +195,7 @@ MAX_KO_SENTENCE = 33
 MAX_EN_WORDS = 22
 
 # 카드에 크게 보이는 축 모듈·링크(헤드라인/본문). SLOTS 는 프리미엄 상세라 길이만 완화.
-RUBRIC_SECTIONS = ("AXIS_MODULES", "LINK")
+RUBRIC_SECTIONS = ("AXIS_MODULES", "LINK", "LINK_VARIANTS")
 
 
 def _rubric_strings(pack):

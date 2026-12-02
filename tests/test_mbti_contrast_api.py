@@ -26,10 +26,11 @@ DATA_DIR = pathlib.Path(__file__).parent.parent / "app" / "services" / "content"
 LANGS = ["ko", "en", "ja", "zh_cn", "es"]
 PACK_KEYS = [
     "i18n_rule", "DISCLAIMER", "HOURLY_NOTICE", "MBTI_STYLE_NOTE",
-    "AXIS_MODULES", "LINK", "DAY_STEM_OVERLAY", "SLOTS", "TITLE",
+    "AXIS_MODULES", "LINK", "LINK_VARIANTS", "DAY_STEM_OVERLAY", "SLOTS", "TITLE",
 ]
 LABELS = {"outward", "inward", "balanced"}
 LINK_KEYS = {"match", "contrast", "balanced"}
+LINK_VARIANT_KEYS = {"outward_E", "outward_I", "inward_I", "inward_E"}
 
 
 def _flagship_profile():
@@ -73,6 +74,40 @@ def test_golden_flagship_with_entp_is_match():
     section = write_mbti_contrast_section(_flagship_profile(), "ko", mbti="ENTP")
     assert section["label"] == "outward"
     assert section["link_key"] == "match"
+
+
+def _inward_profile():
+    """inward 라벨이 나오는 실제 프로필(1988-11-11 04:00 → out=0 / in=8)."""
+    result = calculate_saju(
+        birth_date="1988-11-11", birth_time="04:00:00",
+        timezone_str="Asia/Seoul", longitude=126.9780,
+        correction_mode="lmt", jasi_boundary=23, gender="M", target_year=2026,
+    )
+    return build_semantic_profile(result)
+
+
+def test_golden_inward_profile_with_entp_is_contrast():
+    """inward 사주 + E(외향): 라벨은 inward, 링크는 contrast.
+    link_body 가 '바깥으로 뻗는'을 말하지 않고(방향 불일치 해소) '둘 다 맞을 수 있어요' 톤을 유지."""
+    section = write_mbti_contrast_section(_inward_profile(), "ko", mbti="ENTP")
+    assert section["label"] == "inward"
+    assert section["link_key"] == "contrast"
+    body = section["link_body"]
+    assert body, "inward contrast 의 link_body 가 비어 있음"
+    assert "바깥으로 뻗는" not in body, "inward 사주인데 outward 문구가 나감"
+    assert "둘 다 맞을 수 있어요" in body
+    for jargon in ("층위", "원국", "결", "기운"):
+        assert jargon not in body, f"전문용어 노출: {jargon}"
+
+
+@pytest.mark.parametrize("variant_key", sorted(LINK_VARIANT_KEYS))
+def test_link_variants_are_present_and_clean(variant_key):
+    """LINK_VARIANTS 4조합 모두 비어 있지 않고 금지어가 없어야 한다."""
+    pack = _pack("ko")
+    body = ((pack.get("LINK_VARIANTS") or {}).get(variant_key) or {}).get("body", "")
+    assert body, f"LINK_VARIANTS.{variant_key}.body 가 비어 있음"
+    for jargon in ("층위", "원국", "결", "기운"):
+        assert jargon not in body, f"LINK_VARIANTS.{variant_key} 전문용어: {jargon}"
 
 
 def test_invalid_or_missing_mbti_yields_no_section():
