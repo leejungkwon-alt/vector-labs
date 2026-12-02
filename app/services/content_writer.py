@@ -5,6 +5,7 @@ Semantic Tags → 자연어 콘텐츠.
 엔진(semantic profile)은 언어 중립.
 콘텐츠는 이 writer가 언어별 팩에서 꺼내 조립.
 """
+import logging
 import os
 
 from app.services.content.loader import load_labels, load_pack
@@ -12,6 +13,9 @@ from app.services.personalizer import generate_personalized_notes
 from app.compliance.crisis_resources import get_crisis_resources
 from app.services.visual_generator import get_daily_wallpaper_url
 from app.services.variation import pick_variant, make_seed
+from app.services.mbti_temperament_writer import write_mbti_temperament_section
+
+_log = logging.getLogger(__name__)
 
 
 
@@ -1149,6 +1153,18 @@ def generate_full_report(
     if mbti_contrast:
         sections["mbti_contrast"] = mbti_contrast
 
+    # 사주 기반 예상 기질: 입력 MBTI 와 무관하게 항상 붙는다(사용자 입력 미사용).
+    # generate_full_report 는 (profile, lang …)만 받으므로 saju_result 를 직접 못 받는다.
+    # → saju_result 가 필요한 axes4 는 profile 에서 최소 정보를 복원해 호출한다.
+    # 장애 격리: 이 섹션 생성이 실패해도 나머지 리포트는 그대로 반환한다.
+    try:
+        sections["mbti_temperament"] = write_mbti_temperament_section(
+            _saju_result_for_temperament(profile), profile, lang
+        )
+    except Exception as exc:  # noqa: BLE001 — 섹션 실패가 리포트 전체를 막지 않게 한다
+        # 개인정보(생년월일 등)를 로그에 남기지 않는다. 예외 타입 이름만 기록.
+        _log.warning("mbti_temperament section skipped: %s", type(exc).__name__)
+
     return {
         "meta": {
             "lang": lang,
@@ -1171,6 +1187,43 @@ def generate_full_report(
         "sections": sections,
         "disclaimer": _disclaimer(lang),
         "crisis_resources": get_crisis_resources(profile.get("region"), lang),
+    }
+
+
+def _saju_result_for_temperament(profile: dict) -> dict:
+    """`profile` 만으로 axes4 가 쓰는 최소 `saju_result` 형태를 복원한다.
+
+    axes4 는 `saju_result` 에서 다음만 쓴다.
+      - pillars(year/month/day/hour)
+      - hour_pillar (시각 신뢰 판정용)
+      - hour_pillar_confidence
+      - ten_gods (천간·지지 본기 십성 코드)
+    `profile` 에는 `pillars`·`hour_pillar_confidence` 가 있으나 `ten_gods` 원본 dict 는
+    없으므로, 각 기둥의 십성 코드를 엔진 함수로 다시 만들어 채운다(원본 응답에는 영향 없음).
+    """
+    from app.engine.elements import get_pillar_ten_gods
+
+    pillars = profile.get("pillars") or {}
+    day_stem = (pillars.get("day_pillar") or "")[:1]
+
+    ten_gods = {}
+    for key in ("year_pillar", "month_pillar", "day_pillar", "hour_pillar"):
+        pillar = pillars.get(key)
+        if not pillar or len(pillar) != 2:
+            ten_gods[key] = None
+            continue
+        code = get_pillar_ten_gods(day_stem, pillar)
+        if key == "day_pillar":
+            code = {"stem": "ROLE_DAY_MASTER", "branch": code["branch"]}
+        ten_gods[key] = code
+
+    return {
+        "year_pillar": pillars.get("year_pillar"),
+        "month_pillar": pillars.get("month_pillar"),
+        "day_pillar": pillars.get("day_pillar"),
+        "hour_pillar": pillars.get("hour_pillar"),
+        "hour_pillar_confidence": profile.get("hour_pillar_confidence", "exact"),
+        "ten_gods": ten_gods,
     }
 
 

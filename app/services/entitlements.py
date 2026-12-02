@@ -168,6 +168,12 @@ FREE_SECTION_RULES = {
         },
         "locked_hint": ["detail_slots"],
     },
+
+    # ---- 사주 기반 예상 기질(4축): 무료 전부 공개(잠금 없음) ----
+    # 판정은 사주만 사용(입력 MBTI 미사용). 4글자 예상 기질 표시 허용 정책(2026-12-02).
+    "mbti_temperament": {
+        "keep_all": True,
+    },
 }
 
 # P0-3: extend free locked_hint with premium blocks (upsell)

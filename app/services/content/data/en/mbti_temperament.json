@@ -1,0 +1,85 @@
+{
+  "i18n_rule": "mbti_temperament",
+  "TITLE": "Expected nature from your Saju",
+  "HEADLINE": {
+    "single": "Your Saju points to a {type} way of being",
+    "pair": "Your Saju points to a {a} or {b} way of being"
+  },
+  "HEADLINE_NOTE": "(a for-fun read)",
+  "DISCLAIMER": "This is a for-fun read, not a test. There are no right or wrong answers.",
+  "AXIS_TITLES": {
+    "ei": "How you face the world",
+    "sn": "How you take things in",
+    "tf": "How you decide",
+    "jp": "How you get things done"
+  },
+  "AXIS_LINES": {
+    "ei": {
+      "E": "Your Saju leans toward reaching outward.",
+      "I": "Your Saju leans toward gathering inward.",
+      "EI": "Reaching outward and gathering inward feel about even."
+    },
+    "sn": {
+      "S": "Your Saju leans toward the facts in front of you.",
+      "N": "Your Saju leans toward picturing what comes next.",
+      "SN": "The facts in front of you and picturing what comes next feel about even."
+    },
+    "tf": {
+      "T": "Your Saju leans toward weighing principles.",
+      "F": "Your Saju leans toward the heart.",
+      "TF": "Weighing principles and caring for hearts feel about even."
+    },
+    "jp": {
+      "J": "Your Saju leans toward planning.",
+      "P": "Your Saju leans toward going with the moment.",
+      "JP": "There is no clear signal for planning versus going with the moment."
+    }
+  },
+  "EVIDENCE": {
+    "ei": {
+      "S1_STRONG_DAY_MASTER": "You have plenty of inner fuel, so you tend to move first.",
+      "S2_YEOKMA": "There is a pull to keep moving to new places.",
+      "S3_DAY_CHONG": "You pick change over staying put.",
+      "S4_HAS_CHONG": "A restless spot makes you work things out by moving.",
+      "S6_GWEGANG": "You step forward when others hold back.",
+      "S7_YANGIN": "You push hard and do not back off easily.",
+      "S8_SANGGWAN": "You question fixed rules and want to try your own way.",
+      "S9_PYEONGWAN": "You meet obstacles head-on and push through.",
+      "S12_CHALLENGER": "You find energy in a crunch.",
+      "S13_FIRE_DOMINANT": "You carry heat inside and let it show.",
+      "S14_WOOD_DOMINANT": "A strong push to grow opens new paths for you.",
+      "S15_EARTH_DEFICIENT": "With less steady ground, you keep moving.",
+      "S16_YONGSIN_EXPRESS": "You let extra energy out by expressing it.",
+      "N1_HWAGAE": "Time alone is what fills you up.",
+      "N2_WEAK_DAY_MASTER": "You read the room and adjust as you go.",
+      "N3_FIRE_DEFICIENT": "Quiet and warm suits you better.",
+      "N4_METAL_DEFICIENT": "You smooth things over rather than clash.",
+      "N5_WATER_DEFICIENT": "You wait and check until things feel sure.",
+      "N6_JEONGGWAN": "You follow the order and the rules as you move.",
+      "N7_DAY_HE": "You settle down near the people close to you."
+    },
+    "sn": {
+      "SN_WEALTH_REAL": "You check what is useful and take the practical side.",
+      "SN_EARTH_GROUND": "You reach for what is real and certain right now.",
+      "SN_METAL_EDGE": "You weigh things and draw a clear line.",
+      "SN_DIRECT_RESOURCE": "You like learning one thing deeply and knowing it well.",
+      "SN_WATER_FLOW": "You sketch the big picture and where things are going.",
+      "SN_INDIRECT_RESOURCE": "You have a feel for patterns you cannot see."
+    },
+    "tf": {
+      "TF_GWANSUNG_COUNT": "You check the rules and principles first.",
+      "TF_JAESEONG_COUNT": "You are quick to weigh and go for what works.",
+      "TF_INSUNG_COUNT": "You look after hearts and relationships first.",
+      "TF_EATING_GT_HURTING": "You lean toward speaking gently and caring.",
+      "TF_EATING_GOD": "You read people's hearts and speak softly.",
+      "TF_YONGSIN_ROLE_F": "The way you spend your energy leans toward people.",
+      "TF_YONGSIN_ROLE_T": "The way you spend your energy leans toward principles.",
+      "TF_WOLJI_SUPPORT_F": "The season you were born in lends you support.",
+      "TF_WOLJI_SUPPORT_T": "The season you were born in keeps you in check."
+    },
+    "jp": {
+      "JP_SEASON_J": "The season you were born in leans toward planning.",
+      "JP_SEASON_P": "The season you were born in leans toward the moment."
+    }
+  }
+}

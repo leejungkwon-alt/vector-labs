@@ -168,13 +168,43 @@ def test_api_rejects_malformed_mbti():
 
 
 def test_full_report_never_emits_generated_mbti_types():
-    """입력값 echo 외에 4글자 MBTI 유형을 새로 만들어 넣지 않는다."""
+    """[2026-12-02 정책 변경] 4글자 MBTI 문자열은 `mbti_temperament` 섹션에만 등장해야 한다.
+
+    이전 정책(입력값 외 4글자 생성 금지)은 "화면 최상단 예상 기질 표시 허용"으로 교체됨.
+    새 정책:
+      ① 4글자 MBTI 문자열은 report["sections"]["mbti_temperament"] 의
+         display/types/headline 에만 나타날 수 있다. 그 외 섹션(사용자가 입력한 mbti 제외)에
+         나타나면 실패.
+      ② 같은 사주로 mbti 입력 없음 / 다른 MBTI 입력 시 mbti_temperament 는 완전히 같다
+         (사용자 입력이 판정에 영향을 주지 않는다).
+    """
     report = generate_full_report(_flagship_profile(), lang="ko", mbti="INTP")
-    section = report["sections"]["mbti_contrast"]
-    assert section["mbti"] == "INTP"  # 입력값 그대로
-    assert section["label"] in LABELS
-    dumped = json.dumps(report, ensure_ascii=False).replace('"INTP"', "")
-    assert not re.search(r"\b[EI][NS][TF][JP]\b", dumped), "입력값 외에 MBTI 유형 문자열이 생성됨"
+    sections = report["sections"]
+    assert "mbti_temperament" in sections
+
+    temper = sections["mbti_temperament"]
+    # ① mbti_temperament 밖에서는 4글자 유형 금지
+    #    단, mbti_contrast.mbti 는 "사용자가 입력한 값 echo"라서 규칙상 예외다.
+    outside = {}
+    for key, value in sections.items():
+        if key == "mbti_temperament":
+            continue
+        if key == "mbti_contrast" and isinstance(value, dict):
+            value = {k: v for k, v in value.items() if k != "mbti"}
+        outside[key] = value
+    dumped = json.dumps(outside, ensure_ascii=False)
+    assert not re.search(r"\b[EI][NS][TF][JP]\b", dumped), \
+        "mbti_temperament 밖에서 MBTI 유형 문자열이 생성됨(입력값 echo 제외)"
+
+    # ② 사용자 입력 MBTI 는 판정에 영향 없음
+    profile = _flagship_profile()
+    no_mbti = generate_full_report(profile, lang="ko", mbti=None)["sections"]["mbti_temperament"]
+    with_intp = generate_full_report(profile, lang="ko", mbti="INTP")["sections"]["mbti_temperament"]
+    with_enfj = generate_full_report(profile, lang="ko", mbti="ENFJ")["sections"]["mbti_temperament"]
+    assert no_mbti == temper
+    assert with_intp == temper
+    assert with_enfj == temper
+
 
 
 # ============================================================
