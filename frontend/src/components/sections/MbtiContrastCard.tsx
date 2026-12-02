@@ -57,6 +57,8 @@ export function MbtiContrastCard({ section, onPressInput, onPressUpgrade }: Prop
         {labelEmoji(section.label)} {section.link_headline || section.label_title || ""}
       </Text>
       {!!section.summary && <Text style={styles.summary}>{section.summary}</Text>}
+      {/* 방향 대조 설명(무료 공개). 구버전 서버 응답엔 없을 수 있어 값이 있을 때만 그린다. */}
+      {!!section.link_body && <Text style={styles.summary}>{section.link_body}</Text>}
       {!!section.day_stem_overlay && <Text style={styles.overlay}>{section.day_stem_overlay}</Text>}
       {/* 시각 미상(정오 가정) — 시간 의존 신호를 뺐다는 한 줄 안내 */}
       {section.hour_signals_excluded && (

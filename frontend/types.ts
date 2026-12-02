@@ -47,6 +47,7 @@ export interface MbtiContrastSection {
   /** match | contrast | balanced */
   link_key?: "match" | "contrast" | "balanced";
   link_headline?: string;
+  /** 방향 대조 설명. 무료에서도 공개. 구버전 서버 응답엔 없을 수 있어 선택 필드. */
   link_body?: string;
   day_stem_overlay?: string;
   hour_signals_excluded?: boolean;

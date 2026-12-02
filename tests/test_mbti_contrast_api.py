@@ -154,6 +154,10 @@ def test_api_free_tier_locks_detail_slots():
     section = resp.json()["report"]["sections"]["mbti_contrast"]
     # 요약/카드는 무료, 상세 슬롯은 잠금
     assert "summary" in section
+    # link_body 는 무료에서도 공개(policy: 방향 대조 설명은 카드에서 그대로 보여준다)
+    assert section.get("link_body"), "무료에서 link_body 가 비어 있음"
+    assert "link_body" not in section["locked_fields"]
+    # 상세 슬롯은 계속 잠금(유료)
     assert "detail_slots" not in section
     assert "detail_slots" in section["locked_fields"]
 
