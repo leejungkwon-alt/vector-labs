@@ -1146,6 +1146,7 @@ def write_mbti_contrast_section(
 
     # ---- 신규 필드 (4축 비교가 성공했을 때만) ----
     if compare is not None:
+        section["compare_intro"] = pack.get("COMPARE_INTRO", "")
         section["axes_compare"] = {
             "axes": [
                 {

@@ -19,15 +19,15 @@
   },
   "LINK": {
     "match": {
-      "headline": "Both stories point the same way",
+      "headline": "Your energy direction follows your inborn temperament",
       "body": "Your own pick and your chart agree on the direction. That usually reads as a fairly steady way of showing up."
     },
     "contrast": {
-      "headline": "Your chart and your MBTI disagree",
+      "headline": "Your energy direction may have shifted as you grew",
       "body": "Your chart may point one way, but you may feel the other. Both can be true. Roles can shape how you show up."
     },
     "balanced": {
-      "headline": "Hard to pin to one side",
+      "headline": "Your energy direction is hard to pin to one side",
       "body": "Neither one points firmly one way. It may sit better as a range you move around than a fixed label."
     }
   },
@@ -77,14 +77,15 @@
   },
   "HOURLY_NOTICE": "Birth time was unknown, so the hour pillar was not used. Signals that need the hour have been left out.",
   "DISCLAIMER": "A for-fun reflection. This is not an assessment, and there are no right or wrong answers.",
+  "COMPARE_INTRO": "We set the inborn temperament your Saju points to beside the shaped self in the MBTI you picked, across four simple measures. Environment, experience, and the roles we take on can shape people differently from how they started, so being different does not mean being wrong.",
   "COMPARE_SUMMARY": {
-    "none": "On the axes we could be sure about, your MBTI pick and your Saju point the same way.",
-    "one": "Only one of the axes we could be sure about differs. Most of them look similar.",
-    "two": "Two of the axes we could be sure about differ. It is about half and half. Both can be you.",
-    "three_plus": "Three or more of the axes we could be sure about differ. Your inborn side and your current style can look quite different. This does not mean one side is right."
+    "none": "Your inborn temperament and your shaped self look about the same. It can mean your surroundings fit who you already were, or that you have moved through life easily.",
+    "one": "Only one measure differs. Most of the time you stay close to your inborn side, and that one part may have been shaped along the way.",
+    "two": "Two measures differ. Your inborn side and your shaped self are about half and half. Environment or roles may have shifted some of it.",
+    "three_plus": "Three or more differ. School, work, family, and culture may have shaped you quite differently from how you started. This does not mean one side is the real you; both are you."
   },
-  "COMPARE_OPEN_NOTE": "Left out of the comparison: {axes}. Your Saju does not settle on one side.",
-  "COMPARE_COUNT": "Of the {sure} axes we could be sure about, {match} line up.",
+  "COMPARE_OPEN_NOTE": "Measures we did not compare: {axes}. Your inborn temperament is not clearly on one side there, so either way is a natural range.",
+  "COMPARE_COUNT": "Your inborn temperament shows clearly on {sure} measures. Of those, {match} line up with who you are now.",
   "COMPARE_AXIS_NAMES": {
     "ei": "Energy (E/I)",
     "sn": "Taking in information (S/N)",

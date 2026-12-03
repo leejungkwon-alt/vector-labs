@@ -39,7 +39,10 @@ GOLDEN_SLOTS = [
 ALL_MBTI = [e + s + t + j for e in "EI" for s in "SN" for t in "TF" for j in "JP"]
 LANGS = ["ko", "en", "ja", "zh_cn", "es"]
 
-NEW_FIELDS = ("axes_compare", "compare_summary", "compare_open_note", "compare_count")
+NEW_FIELDS = (
+    "compare_intro", "axes_compare", "compare_summary",
+    "compare_open_note", "compare_count",
+)
 
 
 def _setup(date="1974-02-24", time="05:30:00"):
@@ -339,6 +342,125 @@ def test_all_four_buckets_occur_in_golden_data():
     assert set(seen) == {"none", "one", "two", "three_plus"}, f"누락 bucket: {sorted(seen)}"
     # bucket=two 실례가 최소 1건 존재
     assert "two" in seen
+
+
+# ============================================================
+# 7) compare_intro — 비교 성공 시 존재, 폴백 시 없음
+# ============================================================
+@pytest.mark.parametrize("date,time", GOLDEN_SLOTS)
+def test_compare_intro_present_when_compare_succeeds(date, time):
+    _, profile, axes4_result = _setup(date, time)
+    for mbti in ALL_MBTI:
+        sec = _section(profile, axes4_result, mbti)
+        assert "compare_intro" in sec, f"{mbti}: compare_intro 누락"
+        assert isinstance(sec["compare_intro"], str)
+        assert sec["compare_intro"].strip(), f"{mbti}: compare_intro 비어 있음"
+        # 팩 문구와 동일
+        assert sec["compare_intro"] == load_pack("ko", "mbti_contrast")["COMPARE_INTRO"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_compare_intro_present_in_all_langs(lang):
+    _, profile, axes4_result = _setup()
+    sec = _section(profile, axes4_result, "ENFJ", lang=lang)
+    assert sec["compare_intro"]
+    assert sec["compare_intro"] == load_pack(lang, "mbti_contrast")["COMPARE_INTRO"]
+
+
+def test_compare_intro_absent_in_fallback():
+    """폴백(axes4_result=None / 형식 오류 mbti)에는 compare_intro 가 없다."""
+    _, profile, axes4_result = _setup()
+
+    sec_none = write_mbti_contrast_section(profile, "ko", mbti="ENFJ", axes4_result=None)
+    assert "compare_intro" not in sec_none
+
+    for bad in ("XXXX", "INFPX", "1234"):
+        sec_bad = _section(profile, axes4_result, bad)
+        assert "compare_intro" not in sec_bad, f"{bad}: 폴백인데 compare_intro 존재"
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_compare_intro_key_in_all_packs(lang):
+    """COMPARE_INTRO 키가 5개 언어 팩 모두에 있고 비어 있지 않다."""
+    value = load_pack(lang, "mbti_contrast").get("COMPARE_INTRO")
+    assert isinstance(value, str) and value.strip(), f"{lang}: COMPARE_INTRO 누락/빈 값"
+
+
+# ============================================================
+# 8) 금지 표현 검사 (ko/en)
+# ============================================================
+def _compare_strings(pack):
+    """COMPARE_* + LINK headline 3개를 모아 (키, 문구)로 돌려준다."""
+    out = []
+    out.append(("COMPARE_INTRO", pack.get("COMPARE_INTRO", "")))
+    for bucket, text in (pack.get("COMPARE_SUMMARY") or {}).items():
+        out.append((f"COMPARE_SUMMARY.{bucket}", text))
+    out.append(("COMPARE_OPEN_NOTE", pack.get("COMPARE_OPEN_NOTE", "")))
+    out.append(("COMPARE_COUNT", pack.get("COMPARE_COUNT", "")))
+    for key, entry in (pack.get("LINK") or {}).items():
+        out.append((f"LINK.{key}.headline", (entry or {}).get("headline", "")))
+    return out
+
+
+@pytest.mark.parametrize("lang", ["ko", "en"])
+def test_compare_wording_has_no_forbidden_phrases(lang):
+    pack = load_pack(lang, "mbti_contrast")
+    entries = _compare_strings(pack)
+
+    # 공통 금지어 (AI 상담 류)
+    common_banned = ["AI", "인공지능", "상담", "chatbot", "counseling"]
+    if lang == "ko":
+        banned = common_banned + ["사주가 맞", "MBTI가 틀"]
+    else:
+        banned = common_banned + [
+            "you are definitely",
+            "your MBTI is wrong",
+            "your saju is right",
+        ]
+
+    hits = []
+    for name, text in entries:
+        for term in banned:
+            if term in text:
+                hits.append((name, term, text[:40]))
+    assert not hits, f"{lang} 금지 표현: {hits}"
+
+    # "진짜 나/진짜 너" 는 **단정형(긍정)** 만 금지한다.
+    # 부정문("어느 쪽이 진짜라는 뜻은 아니고", "does not mean one side is the real you")은
+    # 오히려 단정을 피하는 허용 문구이므로 통과시킨다.
+    if lang == "ko":
+        assertive_real_self = ["진짜 나는", "진짜 나야", "이게 진짜 나"]
+        for name, text in entries:
+            for term in assertive_real_self:
+                assert term not in text, f"ko 단정 '진짜 나' 발견: {name} / {term}"
+    else:
+        for name, text in entries:
+            assert "you are the real you" not in text
+            assert "is your true self" not in text
+
+
+
+def test_ko_allow_mismatch_phrase():
+    """'틀린 건 아니에요' 허용 문구가 실제로 존재(금지와 혼동 방지)."""
+    intro = load_pack("ko", "mbti_contrast")["COMPARE_INTRO"]
+    assert "틀린 건 아니에요" in intro
+    # 금지어("MBTI가 틀")는 없어야 한다
+    assert "MBTI가 틀" not in intro
+
+
+def test_link_headlines_reflect_energy_direction_wording():
+    """LINK headline 3개가 '에너지 방향' 관점 문구로 교체되었는지."""
+    ko = load_pack("ko", "mbti_contrast")["LINK"]
+    assert ko["match"]["headline"] == "에너지 방향은 타고난 대로예요"
+    assert ko["contrast"]["headline"] == "에너지 방향은 살면서 달라졌을 수 있어요"
+    assert ko["balanced"]["headline"] == "에너지 방향은 한쪽으로 정하기 어려워요"
+
+    en = load_pack("en", "mbti_contrast")["LINK"]
+    assert en["match"]["headline"] == "Your energy direction follows your inborn temperament"
+    assert en["contrast"]["headline"] == "Your energy direction may have shifted as you grew"
+    assert en["balanced"]["headline"] == "Your energy direction is hard to pin to one side"
+
+
 
 
 

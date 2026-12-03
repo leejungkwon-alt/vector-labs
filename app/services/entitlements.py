@@ -167,6 +167,7 @@ FREE_SECTION_RULES = {
             "link_key", "link_headline", "link_body",
             # 4축 비교(무료 공개). detail_slots 는 기존대로 잠금.
             "axes_compare", "compare_summary", "compare_open_note", "compare_count",
+            "compare_intro",
         },
         "locked_hint": ["detail_slots"],
     },
