@@ -190,7 +190,7 @@
   "mbtiAdd": "MBTI 추가하기 (선택)",
   "mbtiHintShort": "알면 골라주세요. 모르면 건너뛰어도 돼요.",
   "mbtiLabel": "MBTI (선택)",
-  "mbtiHint": "알고 있다면 4가지를 골라주세요. 모르면 건너뛰어도 됩니다. 사주로 MBTI를 추정하지는 않아요.",
+  "mbtiHint": "알고 있다면 4가지를 골라 주세요. 모르면 건너뛰어도 괜찮아요. 입력한 MBTI는 사주가 보는 타고난 기질과 나란히 비교하는 데 써요.",
   "mbtiAxis_EI": "에너지 방향",
   "mbtiAxis_NS": "인식 방식",
   "mbtiAxis_TF": "판단 기준",
@@ -388,12 +388,12 @@
   "mbtiContrast": {
     "kicker": "사주 × MBTI 대조",
     "ctaTitle": "내 MBTI와 사주를 나란히 볼까요?",
-    "ctaBody": "MBTI를 알려 주면 사주에서 읽히는 방향과 견줘서 보여드려요. 사주로 MBTI를 추정하지는 않아요.",
+    "ctaBody": "MBTI를 알려 주면 사주에서 읽히는 타고난 기질과 나란히 보여 드려요.",
     "ctaButton": "MBTI 입력하기",
     "styleNote": "MBTI 스타일 성향 · 공식 검사 결과가 아니라 직접 입력한 성향입니다",
-    "unlockDetail": "하지만 둘이 왜 다르게 보이는지 풀어서 보기 ▸",
-    "disclaimer": "재미로 보는 대조입니다. 검사가 아니고, 맞고 틀린 답도 없습니다.",
-    "hourUnknown": "출생 시각을 모르면 정확도가 낮아요. 시간을 알면 더 정확해져요",
+    "unlockDetail": "타고난 모습과 지금 모습이 왜 달라 보일 수 있는지 풀어서 보기 ▸",
+    "disclaimer": "재미로 보는 대조예요. 검사가 아니고, 맞고 틀린 답도 없어요. 가벼운 마음으로 읽어 주세요.",
+    "hourUnknown": "출생 시각을 모르면 큰 흐름 위주로 봐요. 시간을 알면 더 세밀하게 볼 수 있어요.",
     "axisEi": "에너지 방향(E/I)",
     "axisSn": "정보를 받아들이는 방식(S/N)",
     "axisTf": "판단 기준(T/F)",
@@ -404,8 +404,8 @@
   },
   "mbtiTemperament": {
     "kicker": "사주 기반 예상 기질",
-    "contrastCtaBody": "MBTI를 입력하면 이 기질과 비교해 드려요",
+    "contrastCtaBody": "MBTI를 입력하면 이 기질과 나란히 비교해 드려요",
     "contrastCtaButton": "MBTI 입력하기",
-    "disclaimer": "재미로 보는 해석이에요. 검사가 아니고, 맞고 틀린 답도 없어요."
+    "disclaimer": "재미로 보는 해석이에요. 검사가 아니고, 맞고 틀린 답도 없어요. 나를 이해하는 작은 힌트로 가볍게 읽어 주세요."
   }
 }
