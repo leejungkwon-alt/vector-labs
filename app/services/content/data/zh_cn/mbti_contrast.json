@@ -86,6 +86,7 @@
   },
   "COMPARE_OPEN_NOTE": "Measures we did not compare: {axes}. Your inborn temperament is not clearly on one side there, so either way is a natural range.",
   "COMPARE_COUNT": "Your inborn temperament shows clearly on {sure} measures. Of those, {match} line up with who you are now.",
+  "COMPARE_COUNT_NONE": "Your inborn temperament shows clearly on {sure} measures. None of those line up with who you are now.",
   "COMPARE_AXIS_NAMES": {
     "ei": "Energy (E/I)",
     "sn": "Taking in information (S/N)",

@@ -1171,6 +1171,16 @@ def write_mbti_contrast_section(
         count_tpl = pack.get("COMPARE_COUNT", "")
         if compare["sure_count"] <= 0 or not count_tpl:
             section["compare_count"] = ""
+        elif compare["sure_match_count"] <= 0:
+            # 일치하는 축이 하나도 없을 때 — "{match}개" 대신 전용 문구를 쓴다.
+            # COMPARE_COUNT_NONE 이 없거나 비어 있으면 기존 COMPARE_COUNT 로 폴백한다.
+            none_tpl = pack.get("COMPARE_COUNT_NONE", "")
+            if none_tpl:
+                section["compare_count"] = none_tpl.format(sure=compare["sure_count"])
+            else:
+                section["compare_count"] = count_tpl.format(
+                    sure=compare["sure_count"], match=compare["sure_match_count"]
+                )
         else:
             section["compare_count"] = count_tpl.format(
                 sure=compare["sure_count"], match=compare["sure_match_count"]

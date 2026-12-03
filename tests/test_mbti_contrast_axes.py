@@ -397,6 +397,7 @@ def _compare_strings(pack):
         out.append((f"COMPARE_SUMMARY.{bucket}", text))
     out.append(("COMPARE_OPEN_NOTE", pack.get("COMPARE_OPEN_NOTE", "")))
     out.append(("COMPARE_COUNT", pack.get("COMPARE_COUNT", "")))
+    out.append(("COMPARE_COUNT_NONE", pack.get("COMPARE_COUNT_NONE", "")))
     for key, entry in (pack.get("LINK") or {}).items():
         out.append((f"LINK.{key}.headline", (entry or {}).get("headline", "")))
     return out
@@ -459,6 +460,112 @@ def test_link_headlines_reflect_energy_direction_wording():
     assert en["match"]["headline"] == "Your energy direction follows your inborn temperament"
     assert en["contrast"]["headline"] == "Your energy direction may have shifted as you grew"
     assert en["balanced"]["headline"] == "Your energy direction is hard to pin to one side"
+
+
+# ============================================================
+# 9) compare_count — 일치 0개일 때 전용 문구(COMPARE_COUNT_NONE)
+# ============================================================
+def _fake_axes4_all_single(ei="E", sn="N", tf="F", jp="J"):
+    """4축 모두 단일 글자(확정)인 fake axes4 결과.
+
+    `compare_axes` 가 요구하는 최소 구조:
+      {"axes": {axis: {"letters": [str], "two_letter": False, "reason": "confirmed"}}}
+    """
+    return {
+        "axes": {
+            "ei": {"letters": [ei], "two_letter": False, "reason": "confirmed"},
+            "sn": {"letters": [sn], "two_letter": False, "reason": "confirmed"},
+            "tf": {"letters": [tf], "two_letter": False, "reason": "confirmed"},
+            "jp": {"letters": [jp], "two_letter": False, "reason": "confirmed"},
+        },
+        "display": f"{ei}{sn}{tf}{jp}",
+        "hour_signals_excluded": False,
+    }
+
+
+# 사주 4축 = ESTJ, 사용자 MBTI = INFP → 4축 모두 반대(sure_match_count == 0)
+NO_MATCH_AXES4 = _fake_axes4_all_single("E", "S", "T", "J")
+NO_MATCH_MBTI = "INFP"
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_compare_count_when_no_axis_matches(lang):
+    """일치 축이 하나도 없으면 compare_count 가 COMPARE_COUNT_NONE 문구를 쓴다."""
+    from app.semantic.axes_compare import compare_axes
+
+    cmp_result = compare_axes(NO_MATCH_MBTI, NO_MATCH_AXES4)
+    assert cmp_result["sure_match_count"] == 0
+    assert cmp_result["sure_count"] > 0
+
+    _, profile, _ = _setup()
+    sec = write_mbti_contrast_section(
+        profile, lang, mbti=NO_MATCH_MBTI, axes4_result=NO_MATCH_AXES4
+    )
+    assert sec["axes_compare"]["sure_match_count"] == 0
+    assert sec["axes_compare"]["sure_count"] > 0
+
+    text = sec["compare_count"]
+    assert text, f"{lang}: compare_count 가 비어 있음"
+    assert "{" not in text, f"{lang}: 자리표시자 미치환: {text}"
+    if lang == "ko":
+        assert "없어요" in text, f"ko: 전용 문구가 아님: {text}"
+        assert "0개" not in text, f"ko: '0개' 표현이 남음: {text}"
+
+
+def test_compare_count_keeps_normal_text_when_some_match():
+    """일치 축이 1개 이상이면 기존 COMPARE_COUNT 문구를 그대로 쓴다."""
+    # 사주 4축 = ESTJ, 사용자 MBTI = ESFJ → ei/sn/jp 일치, tf 반대
+    axes4_result = _fake_axes4_all_single("E", "S", "T", "J")
+    _, profile, _ = _setup()
+    sec = write_mbti_contrast_section(
+        profile, "ko", mbti="ESFJ", axes4_result=axes4_result
+    )
+    assert sec["axes_compare"]["sure_match_count"] >= 1
+    assert "개는 지금의 나와 같은 쪽이에요" in sec["compare_count"]
+    assert "없어요" not in sec["compare_count"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_compare_count_none_pack_keys_exist(lang):
+    """COMPARE_COUNT_NONE 은 {sure} 자리표시자만 쓰고 {match} 는 쓰지 않는다."""
+    pack = load_pack(lang, "mbti_contrast")
+    tpl = pack.get("COMPARE_COUNT_NONE") or ""
+    assert tpl.strip(), f"{lang}: COMPARE_COUNT_NONE 없음/빈 값"
+    assert "{sure}" in tpl, f"{lang}: {sure} 자리표시자 없음"
+    assert "{match}" not in tpl, f"{lang}: {match} 자리표시자가 남음"
+    # 기존 COMPARE_COUNT 는 그대로 유지(문구 변경 금지)
+    assert "{sure}" in (pack.get("COMPARE_COUNT") or "")
+    assert "{match}" in (pack.get("COMPARE_COUNT") or "")
+
+
+def test_compare_count_falls_back_without_none_key(monkeypatch):
+    """COMPARE_COUNT_NONE 이 없으면 예외 없이 기존 COMPARE_COUNT 문장으로 폴백한다."""
+    import app.services.content_writer as cw
+
+    real_load_pack = cw.load_pack
+
+    def fake_load_pack(lang, section):
+        pack = real_load_pack(lang, section)
+        if section == "mbti_contrast":
+            pack = dict(pack)
+            pack.pop("COMPARE_COUNT_NONE", None)
+        return pack
+
+    monkeypatch.setattr(cw, "load_pack", fake_load_pack)
+
+    _, profile, _ = _setup()
+    sec = write_mbti_contrast_section(
+        profile, "ko", mbti=NO_MATCH_MBTI, axes4_result=NO_MATCH_AXES4
+    )
+    assert sec["axes_compare"]["sure_match_count"] == 0
+    text = sec["compare_count"]
+    assert text, "폴백인데 compare_count 가 비어 있음"
+    assert "{" not in text
+    # 기존 COMPARE_COUNT 문구 형태(match 자리 포함)로 폴백
+    assert "0개는 지금의 나와 같은 쪽이에요" in text
+    # 전용 문구는 쓰이지 않음
+    assert "같은 쪽은 없어요" not in text
+
 
 
 
