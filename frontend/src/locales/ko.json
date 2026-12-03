@@ -393,6 +393,19 @@
     "styleNote": "MBTI 스타일 성향 · 공식 검사 결과가 아니라 직접 입력한 성향입니다",
     "unlockDetail": "하지만 둘이 왜 다르게 보이는지 풀어서 보기 ▸",
     "disclaimer": "재미로 보는 대조입니다. 검사가 아니고, 맞고 틀린 답도 없습니다.",
-    "hourUnknown": "출생 시각을 모르면 정확도가 낮아요. 시간을 알면 더 정확해져요"
+    "hourUnknown": "출생 시각을 모르면 정확도가 낮아요. 시간을 알면 더 정확해져요",
+    "axisEi": "에너지 방향(E/I)",
+    "axisSn": "정보를 받아들이는 방식(S/N)",
+    "axisTf": "판단 기준(T/F)",
+    "axisJp": "생활 방식(J/P)",
+    "axesMatch": "같은 쪽",
+    "axesDiffer": "다른 쪽",
+    "axesOpen": "비교하지 않음"
+  },
+  "mbtiTemperament": {
+    "kicker": "사주 기반 예상 기질",
+    "contrastCtaBody": "MBTI를 입력하면 이 기질과 비교해 드려요",
+    "contrastCtaButton": "MBTI 입력하기",
+    "disclaimer": "재미로 보는 해석이에요. 검사가 아니고, 맞고 틀린 답도 없어요."
   }
 }

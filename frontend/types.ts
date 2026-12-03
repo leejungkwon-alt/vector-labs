@@ -30,6 +30,21 @@ export interface MbtiContrastSlot {
   body: string;
 }
 
+/** 4축 비교(서버 axes_compare) — 사주 판정과 사용자 선택의 축별 대조 */
+export interface MbtiAxesCompare {
+  axes: Array<{
+    axis: "ei" | "sn" | "tf" | "jp";
+    user_letter: string;
+    status: "match" | "differ" | "open";
+    two_letter: boolean;
+  }>;
+  sure_count: number;
+  sure_match_count: number;
+  differ_count: number;
+  bucket: "none" | "one" | "two" | "three_plus" | null;
+  open_axes: string[];
+}
+
 /**
  * 사주 × MBTI 대조 — 사용자가 직접 입력한 MBTI 와 사주 결을 대조한 카드.
  * ⚠️ 서버가 MBTI 유형을 추정하는 섹션이 아니다. label 은 3값뿐이다.
@@ -54,6 +69,43 @@ export interface MbtiContrastSection {
   hourly_notice?: string;
   /** 프리미엄: 상세 슬롯 */
   detail_slots?: MbtiContrastSlot[];
+  locked_fields?: string[];
+  /** 사주 방향 점유율(0~1). 구버전 서버엔 없을 수 있음. */
+  out_share?: number;
+  /** 4축 비교 도입 문구. 4축 비교가 성공한 응답에만 존재. */
+  compare_intro?: string;
+  /** 불일치 개수 버킷별 요약 문구. */
+  compare_summary?: string;
+  /** 비교하지 않은 축 안내 문구. */
+  compare_open_note?: string;
+  /** "확실하게 본 N개 축 중 M개가 같아요" 형태 문구. */
+  compare_count?: string;
+  /** 축별 대조 결과(구조화). */
+  axes_compare?: MbtiAxesCompare;
+}
+
+/** 사주 기반 예상 기질(4축) 섹션 */
+export interface MbtiTemperamentAxis {
+  axis: string;
+  letters: string[];
+  two_letter: boolean;
+  reason: string;
+  title: string;
+  line: string;
+  evidence: string[];
+}
+
+export interface MbtiTemperamentSection {
+  id: "mbti_temperament";
+  title: string;
+  display: string;
+  types: string[];
+  headline: string;
+  axes: MbtiTemperamentAxis[];
+  disclaimer: string;
+  hour_signals_excluded: boolean;
+  hourly_notice: string;
+  /** 아코디언 순회 공통 필드(서버는 보내지 않음). */
   locked_fields?: string[];
 }
 
@@ -428,6 +480,9 @@ export type ReportSections = Partial<{
   sinsal: SinsalSection;
   age_band: AgeBandSection;
   year: YearSection;
+  /** 카드 섹션(아코디언 순회에서 제외) */
+  mbti_temperament: MbtiTemperamentSection;
+  mbti_contrast: MbtiContrastSection;
 }>;
 
 // ==========================================

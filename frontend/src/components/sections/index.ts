@@ -12,4 +12,5 @@ export { SinsalSectionView } from "./SinsalSection";
 export { AgeBandSectionView } from "./AgeBandSection";
 export { YearSectionView } from "./YearSection";
 export { MbtiContrastCard } from "./MbtiContrastCard";
+export { MbtiTemperamentCard } from "./MbtiTemperamentCard";
 export { LockedHint, CompatBox, RedFlagsBox } from "./shared";

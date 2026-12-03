@@ -16,7 +16,11 @@ import {
   HealthSectionView, ModeSectionView, PremiumSectionView, TimelineSectionView,
   MonthlySectionView, SinsalSectionView, AgeBandSectionView, YearSectionView, LockedHint,
   MbtiContrastCard,
+  MbtiTemperamentCard,
 } from "@/components/sections";
+
+// 카드로 따로 그리는 섹션 — 아코디언 순회에서 제외한다.
+const HIDDEN_ACCORDION_KEYS = ["mbti_temperament", "mbti_contrast"];
 
 function renderSection(key: string, sec: any) {
   switch (key) {
@@ -147,6 +151,11 @@ export default function HomeScreen() {
       </View>
 
       {/* 사주 × MBTI 대조 카드 — 결과 상단 1장. 미입력이면 입력 CTA. */}
+      <MbtiTemperamentCard
+        section={(report.sections as any)?.mbti_temperament ?? null}
+        hasContrast={!!(report.sections as any)?.mbti_contrast}
+        onPressInput={() => router.push("/birth-input")}
+      />
       <MbtiContrastCard
         section={(report.sections as any)?.mbti_contrast ?? null}
         onPressInput={() => router.push("/birth-input")}
@@ -168,6 +177,7 @@ export default function HomeScreen() {
 
       <View style={{ paddingHorizontal: spacing.lg }}>
         {Object.entries(report.sections).map(([key, sec]) => {
+          if (HIDDEN_ACCORDION_KEYS.includes(key)) return null;
           if (!sec || !sec.title) return null;
           const isOpen = expanded[key] || false;
           const isLocked = !!sec.locked_fields && sec.locked_fields.length > 0;

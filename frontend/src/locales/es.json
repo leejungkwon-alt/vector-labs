@@ -393,6 +393,19 @@
     "styleNote": "MBTI-style preference · what you entered, not an official test result",
     "unlockDetail": "See why the two might look different ▸",
     "disclaimer": "This is a for-fun comparison, not a test. There are no right or wrong answers.",
-    "hourUnknown": "Without your birth time, this is less precise. Adding the time makes it sharper."
+    "hourUnknown": "Without your birth time, this is less precise. Adding the time makes it sharper.",
+    "axisEi": "Energy (E/I)",
+    "axisSn": "Taking in information (S/N)",
+    "axisTf": "Decision style (T/F)",
+    "axisJp": "Lifestyle (J/P)",
+    "axesMatch": "Same side",
+    "axesDiffer": "Different side",
+    "axesOpen": "Not compared"
+  },
+  "mbtiTemperament": {
+    "kicker": "Expected nature from your Saju",
+    "contrastCtaBody": "Add your MBTI to see it next to this nature",
+    "contrastCtaButton": "Add my MBTI",
+    "disclaimer": "This is a for-fun read, not a test. There are no right or wrong answers."
   }
 }

@@ -21,6 +21,38 @@ function labelEmoji(label?: string) {
   return "≈";
 }
 
+// 4축 상태 → 번역 키(색에만 의존하지 않고 텍스트 라벨로도 표시)
+const STATUS_LABEL_KEY: Record<string, string> = {
+  match: "mbtiContrast.axesMatch",
+  differ: "mbtiContrast.axesDiffer",
+  open: "mbtiContrast.axesOpen",
+};
+
+// 4축 이름 → 번역 키 (축 이름 컴포넌트가 아니라 문구 키로 관리)
+const AXIS_NAME_KEY: Record<string, string> = {
+  ei: "mbtiContrast.axisEi",
+  sn: "mbtiContrast.axisSn",
+  tf: "mbtiContrast.axisTf",
+  jp: "mbtiContrast.axisJp",
+};
+
+function normalizeMbti(value?: string | null) {
+  return String(value ?? "").trim().toUpperCase();
+}
+
+/** 축 1개 → 렌더에 필요한 표시 정보(순수 함수, 테스트 대상) */
+export function axisDisplay(axis: {
+  axis: string;
+  user_letter: string;
+  status: string;
+}) {
+  return {
+    nameKey: AXIS_NAME_KEY[axis.axis] ?? axis.axis,
+    statusKey: STATUS_LABEL_KEY[axis.status] ?? axis.status,
+    userLetter: String(axis.user_letter ?? ""),
+  };
+}
+
 export function MbtiContrastCard({ section, onPressInput, onPressUpgrade }: Props) {
   const t = useT();
 
@@ -47,11 +79,44 @@ export function MbtiContrastCard({ section, onPressInput, onPressUpgrade }: Prop
 
       <View style={styles.badgeRow}>
         <View style={styles.typeBadge}>
-          <Text style={styles.typeBadgeText}>{section.mbti}</Text>
+          <Text style={styles.typeBadgeText}>{normalizeMbti(section.mbti)}</Text>
         </View>
         {/* 공식 검사 오해 금지 표기 */}
         <Text style={styles.styleNote}>{section.mbti_style_note || t("mbtiContrast.styleNote")}</Text>
       </View>
+
+      {/* 4축 비교 도입 문구(신규 서버 응답에만 존재) */}
+      {!!section.compare_intro && <Text style={styles.summary}>{section.compare_intro}</Text>}
+
+      {/* 4축 대조 요약 + 축별 4줄 */}
+      {!!section.axes_compare && (
+        <View style={styles.compareBlock}>
+          {!!section.compare_count && (
+            <Text style={styles.compareCount}>{section.compare_count}</Text>
+          )}
+          {!!section.compare_summary && (
+            <Text style={styles.summary}>{section.compare_summary}</Text>
+          )}
+          {(section.axes_compare.axes ?? []).map((axis) => {
+            const shown = axisDisplay(axis);
+            return (
+              <View key={axis.axis} style={styles.compareRow}>
+                <Text style={styles.compareAxisName}>
+                  {shown.nameKey ? t(shown.nameKey) : axis.axis}
+                </Text>
+                <Text style={styles.compareAxisValue}>
+                  {shown.userLetter}
+                  {" · "}
+                  {shown.statusKey ? t(shown.statusKey) : axis.status}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      )}
+      {!!section.compare_open_note && (
+        <Text style={styles.compareOpenNote}>{section.compare_open_note}</Text>
+      )}
 
       <Text style={styles.linkHeadline}>
         {labelEmoji(section.label)} {section.link_headline || section.label_title || ""}
@@ -105,6 +170,18 @@ const styles = StyleSheet.create({
   styleNote: { fontSize: 11, color: colors.textMuted, flexShrink: 1 },
   linkHeadline: { fontSize: 17, fontWeight: "800", color: colors.text, marginBottom: 6 },
   summary: { fontSize: 14, color: colors.text, lineHeight: 21, marginBottom: 6 },
+  compareBlock: {
+    marginBottom: spacing.sm, padding: spacing.sm, backgroundColor: colors.bgElevated,
+    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
+  },
+  compareCount: { fontSize: 13, fontWeight: "700", color: colors.text, marginBottom: 4 },
+  compareRow: {
+    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
+    paddingVertical: 2,
+  },
+  compareAxisName: { fontSize: 13, color: colors.textMuted, flexShrink: 1 },
+  compareAxisValue: { fontSize: 13, color: colors.text, fontWeight: "700" },
+  compareOpenNote: { fontSize: 12, color: colors.textMuted, lineHeight: 18, marginBottom: 6 },
   overlay: { fontSize: 13, color: colors.textMuted, lineHeight: 19, marginBottom: 6 },
   hourly: { fontSize: 12, color: colors.textMuted, marginBottom: 6 },
   hourHint: { fontSize: 12, color: colors.textMuted, lineHeight: 18, marginBottom: 6 },
