@@ -79,6 +79,6 @@ const styles = StyleSheet.create({
   },
   ctaBody: { fontSize: 13, color: colors.textMuted, lineHeight: 19, marginBottom: spacing.sm },
   ctaButton: { backgroundColor: colors.primary, paddingVertical: 10, borderRadius: radius.md, alignItems: "center" },
-  ctaButtonText: { color: "#fff", fontWeight: "700", fontSize: 14 },
+  ctaButtonText: { color: colors.onPrimary, fontWeight: "700", fontSize: 14 },
   disclaimer: { fontSize: 11, color: colors.textMuted, marginTop: spacing.sm, lineHeight: 16 },
 });
