@@ -1,8 +1,8 @@
 {
   "_TODO_I18N": "en copy — translate before shipping (TODO-i18n)",
   "i18n_rule": "mbti_contrast",
-  "MBTI_STYLE_NOTE": "Your own MBTI pick — not an official test result",
   "TITLE": "Saju × MBTI, side by side",
+  "MBTI_STYLE_NOTE": "Your own MBTI pick — not an official test result",
   "AXIS_MODULES": {
     "outward": {
       "label": "Reaching outward",
@@ -76,5 +76,19 @@
     }
   },
   "HOURLY_NOTICE": "Birth time was unknown, so the hour pillar was not used. Signals that need the hour have been left out.",
-  "DISCLAIMER": "A for-fun reflection. This is not an assessment, and there are no right or wrong answers."
+  "DISCLAIMER": "A for-fun reflection. This is not an assessment, and there are no right or wrong answers.",
+  "COMPARE_SUMMARY": {
+    "none": "On the axes we could be sure about, your MBTI pick and your Saju point the same way.",
+    "one": "Only one of the axes we could be sure about differs. Most of them look similar.",
+    "two": "Two of the axes we could be sure about differ. It is about half and half. Both can be you.",
+    "three_plus": "Three or more of the axes we could be sure about differ. Your inborn side and your current style can look quite different. This does not mean one side is right."
+  },
+  "COMPARE_OPEN_NOTE": "Left out of the comparison: {axes}. Your Saju does not settle on one side.",
+  "COMPARE_COUNT": "Of the {sure} axes we could be sure about, {match} line up.",
+  "COMPARE_AXIS_NAMES": {
+    "ei": "Energy (E/I)",
+    "sn": "Taking in information (S/N)",
+    "tf": "Decision style (T/F)",
+    "jp": "Lifestyle (J/P)"
+  }
 }

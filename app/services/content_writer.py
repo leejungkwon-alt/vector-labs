@@ -1021,16 +1021,45 @@ def _build_summary_cards(profile: dict, lang: str, user_id: str | None = None) -
 # ============================================================
 # MBTI CONTRAST (사주 × MBTI 대조)
 # ============================================================
+def _compare_open_note(contrast_pack: dict, open_axes: list) -> str:
+    """open 축 이름을 `mbti_contrast` 팩의 `COMPARE_AXIS_NAMES` 로 채운 안내 문장.
+
+    `mbti_temperament` 팩(AXIS_TITLES)에 의존하지 않는다.
+    축 이름이 하나도 없으면 빈 문자열.
+    """
+    if not open_axes:
+        return ""
+    names_map = (contrast_pack.get("COMPARE_AXIS_NAMES") or {})
+    names = [names_map.get(axis, "") for axis in open_axes]
+    names = [n for n in names if n]
+    if not names:
+        return ""
+    template = contrast_pack.get("COMPARE_OPEN_NOTE", "")
+    if not template:
+        return ""
+    return template.format(axes=", ".join(names))
+
+
+def _compare_summary_text(contrast_pack: dict, bucket) -> str:
+    """bucket → COMPARE_SUMMARY 문구. bucket 이 None 이면 빈 문자열."""
+    if bucket is None:
+        return ""
+    return (contrast_pack.get("COMPARE_SUMMARY") or {}).get(bucket, "")
+
+
 def write_mbti_contrast_section(
     profile: dict,
     lang: str = "en",
     mbti: str | None = None,
+    axes4_result: dict | None = None,
 ) -> dict | None:
     """사용자가 **직접 입력한** MBTI 와 사주 결을 대조한 카드.
 
     - MBTI 는 서버가 추정하지 않는다. 입력이 없으면 섹션을 만들지 않는다(None).
-    - 판정(assess_contrast)은 '측정'이 아니라 해석 장치다(contrast.py 참조).
-      여기서도 맞다/틀리다를 단정하지 않고, 층위가 다를 수 있음을 설명한다.
+    - `axes4_result` 를 넘기면 **4축 비교(compare_axes)** 를 사용한다.
+      넘기지 않거나 compare_axes 가 None 이면 **기존 방식(assess_contrast 기반)으로 폴백**한다.
+      (폴백 시 신규 필드는 넣지 않는다)
+    - 사용자 MBTI 는 axes4 판정에 쓰이지 않는다(이미 나온 axes4 결과를 읽기만 한다).
     """
     if not mbti:
         return None
@@ -1038,17 +1067,47 @@ def write_mbti_contrast_section(
 
     pack = load_pack(lang, "mbti_contrast")
     verdict = assess_contrast(profile)
-    label = verdict["label"]
+
+    # ---- 4축 비교 시도 (정규화 → compare_axes) ----
+    normalized_mbti = str(mbti).strip().upper()
+    compare = None
+    if axes4_result is not None:
+        try:
+            from app.semantic.axes_compare import compare_axes
+
+            compare = compare_axes(normalized_mbti, axes4_result)
+        except Exception:  # noqa: BLE001 — 비교 실패는 기존 방식으로 폴백
+            compare = None
+
+    if compare is not None:
+        # label: axes4 ei letters 기준
+        ei = axes4_result["axes"]["ei"]
+        ei_letters = ei["letters"]
+        if ei_letters == ["E"]:
+            label = "outward"
+        elif ei_letters == ["I"]:
+            label = "inward"
+        else:
+            label = "balanced"
+
+        # link_key: ei status 기준 (기존 팩 키 재사용)
+        ei_status = compare["axes"][0]["status"]
+        link_key = {"match": "match", "differ": "contrast", "open": "balanced"}[ei_status]
+        user_ei_letter = normalized_mbti[0]
+    else:
+        label = verdict["label"]
+        link_key = _contrast_link_key(mbti, label)
+        user_ei_letter = (str(mbti)[:1] or "").upper()
 
     axis = (pack.get("AXIS_MODULES") or {}).get(label, {})
-    link_key = _contrast_link_key(mbti, label)
     link = (pack.get("LINK") or {}).get(link_key, {})
+
     # link_body 는 사주 방향 × MBTI E/I 조합별 문구를 쓴다(방향 중립 LINK.contrast.body
     # 한 문장으로는 'inward 사주 + E' 같은 조합에서 카드 안 문장이 어긋났다).
     # 해당 조합 문구가 없거나 사주가 balanced 면 기존 LINK[link_key]["body"] 로 폴백한다.
     link_body = link.get("body", "")
     if label in ("outward", "inward"):
-        variant_key = f"{label}_{'E' if mbti[0].upper() == 'E' else 'I'}"
+        variant_key = f"{label}_{'E' if user_ei_letter == 'E' else 'I'}"
         variant = (pack.get("LINK_VARIANTS") or {}).get(variant_key) or {}
         link_body = variant.get("body", link_body)
 
@@ -1065,7 +1124,7 @@ def write_mbti_contrast_section(
         for key in ("layer", "environment", "hidden", "complement")
     ]
 
-    return {
+    section = {
         "id": "mbti_contrast",
         "title": pack.get("TITLE", ""),
         "mbti": mbti,
@@ -1084,6 +1143,39 @@ def write_mbti_contrast_section(
         "out_share": verdict["out_share"],
         "detail_slots": detail_slots,
     }
+
+    # ---- 신규 필드 (4축 비교가 성공했을 때만) ----
+    if compare is not None:
+        section["axes_compare"] = {
+            "axes": [
+                {
+                    "axis": a["axis"],
+                    "user_letter": a["user_letter"],
+                    "status": a["status"],
+                    "two_letter": a["two_letter"],
+                }
+                for a in compare["axes"]
+            ],
+            "sure_count": compare["sure_count"],
+            "sure_match_count": compare["sure_match_count"],
+            "differ_count": compare["differ_count"],
+            "bucket": compare["bucket"],
+            "open_axes": list(compare["open_axes"]),
+        }
+        section["compare_summary"] = _compare_summary_text(pack, compare["bucket"])
+
+        # 축 이름은 mbti_contrast 팩의 COMPARE_AXIS_NAMES 를 쓴다(temperament 팩 의존 없음).
+        section["compare_open_note"] = _compare_open_note(pack, compare["open_axes"])
+
+        count_tpl = pack.get("COMPARE_COUNT", "")
+        if compare["sure_count"] <= 0 or not count_tpl:
+            section["compare_count"] = ""
+        else:
+            section["compare_count"] = count_tpl.format(
+                sure=compare["sure_count"], match=compare["sure_match_count"]
+            )
+
+    return section
 
 
 def _contrast_link_key(mbti: str, label: str) -> str:
@@ -1148,22 +1240,37 @@ def generate_full_report(
     if age_band:
         sections["age_band"] = age_band
 
-    # 사주×MBTI 대조: 사용자가 MBTI 를 입력했을 때만 붙는다.
-    mbti_contrast = write_mbti_contrast_section(profile, lang, mbti=mbti)
-    if mbti_contrast:
-        sections["mbti_contrast"] = mbti_contrast
-
     # 사주 기반 예상 기질: 입력 MBTI 와 무관하게 항상 붙는다(사용자 입력 미사용).
     # generate_full_report 는 (profile, lang …)만 받으므로 saju_result 를 직접 못 받는다.
     # → saju_result 가 필요한 axes4 는 profile 에서 최소 정보를 복원해 호출한다.
     # 장애 격리: 이 섹션 생성이 실패해도 나머지 리포트는 그대로 반환한다.
+    # ※ 4축 판정(axes4)은 사용자 MBTI 와 무관하므로 **한 번만** 계산해
+    #    mbti_temperament 와 mbti_contrast 가 함께 재사용한다(재계산 금지).
+    temper_saju = _saju_result_for_temperament(profile)
+    axes4_result = None
+    try:
+        from app.semantic.axes4 import assess_axes4
+
+        axes4_result = assess_axes4(temper_saju, profile)
+    except Exception as exc:  # noqa: BLE001 — 실패해도 나머지 리포트는 그대로
+        _log.warning("axes4 assessment skipped: %s", type(exc).__name__)
+        axes4_result = None
+
     try:
         sections["mbti_temperament"] = write_mbti_temperament_section(
-            _saju_result_for_temperament(profile), profile, lang
+            temper_saju, profile, lang
         )
     except Exception as exc:  # noqa: BLE001 — 섹션 실패가 리포트 전체를 막지 않게 한다
         # 개인정보(생년월일 등)를 로그에 남기지 않는다. 예외 타입 이름만 기록.
         _log.warning("mbti_temperament section skipped: %s", type(exc).__name__)
+
+    # 사주×MBTI 대조: 사용자가 MBTI 를 입력했을 때만 붙는다.
+    # 위에서 만든 axes4_result 를 그대로 넘긴다(재계산 없음).
+    mbti_contrast = write_mbti_contrast_section(
+        profile, lang, mbti=mbti, axes4_result=axes4_result
+    )
+    if mbti_contrast:
+        sections["mbti_contrast"] = mbti_contrast
 
     return {
         "meta": {

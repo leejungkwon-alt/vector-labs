@@ -165,6 +165,8 @@ FREE_SECTION_RULES = {
             "label", "label_title", "summary", "day_stem_overlay",
             "hour_signals_excluded", "hourly_notice",
             "link_key", "link_headline", "link_body",
+            # 4축 비교(무료 공개). detail_slots 는 기존대로 잠금.
+            "axes_compare", "compare_summary", "compare_open_note", "compare_count",
         },
         "locked_hint": ["detail_slots"],
     },
