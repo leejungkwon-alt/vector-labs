@@ -5,7 +5,7 @@
 
    1) 프론트 코드에서 t("...") 로 쓰는 키가 locales/*.json 에 실제로 있는지
    2) MbtiContrastCard 가 요구하는 mbtiContrast.* 키가 5개 언어에 모두 있는지
-   3) 서버 팩(ja/zh_cn/es)이 en 복사 + TODO-i18n 표식을 유지하는지
+   3) 서버 팩(ja/zh_cn/es)이 실제 번역본인지(en 복사 아님·키/자리표시자 일치)
 
 ⚠️ 서버는 MBTI 유형을 추정하지 않는다. 사용자가 입력한 값과 사주 결을
    대조해 outward|inward|balanced 중 하나만 낸다.
@@ -23,8 +23,11 @@ CARD_PATH = FRONTEND / "src" / "components" / "sections" / "MbtiContrastCard.tsx
 DATA_DIR = ROOT / "app" / "services" / "content" / "data"
 
 LANGS = ["ko", "en", "ja", "zh_cn", "es"]
-# 실제 문구를 직접 쓰는 언어. 나머지는 en 복사 + TODO-i18n.
+# 실제 문구를 직접 쓰는 언어(ko/en authored).
 AUTHORED_LANGS = {"ko", "en"}
+# 번역이 완료된 언어(2026-12-02). 이제 en 복사본이 아니라 실제 번역본이다.
+TRANSLATED_LANGS = ["ja", "zh_cn", "es"]
+
 
 # MbtiContrastCard 가 반드시 사용해야 하는 i18n 키(카드에서 하드코딩 검사).
 REQUIRED_CARD_KEYS = [
@@ -47,6 +50,40 @@ _COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 def _load_locale(lang: str) -> dict:
     with open(LOCALES_DIR / f"{lang}.json", "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+# ============================================================
+# 팩 문자열 평탄화 헬퍼 (번역 완료 검증용)
+# ============================================================
+_PLACEHOLDER_RE = re.compile(r"\{[^{}]+\}")
+
+
+def _flatten_strings(node, prefix="", out=None) -> dict:
+    """중첩 JSON 의 **문자열 값만** 점 경로로 펼친다(리스트는 [i])."""
+    if out is None:
+        out = {}
+    if isinstance(node, dict):
+        for key, value in node.items():
+            path = f"{prefix}.{key}" if prefix else str(key)
+            _flatten_strings(value, path, out)
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            _flatten_strings(value, f"{prefix}[{index}]", out)
+    elif isinstance(node, str):
+        out[prefix] = node
+    return out
+
+
+def _placeholders(text: str) -> set:
+    """문자열 안의 {...} 집합."""
+    return set(_PLACEHOLDER_RE.findall(text or ""))
+
+
+def _is_meta_path(path: str) -> bool:
+    """비교 제외 대상: i18n_rule 이거나 마지막 조각이 _ 로 시작하는 키."""
+    parts = path.split(".")
+    return parts[-1] == "i18n_rule" or parts[-1].startswith("_")
+
 
 
 def _lookup(dict_: dict, dotted: str):
@@ -142,7 +179,7 @@ def test_locale_files_share_same_key_shape():
 
 
 # ============================================================
-# 3) 서버 팩: 5개 언어 존재 + 미번역 팩은 en 복사 + TODO-i18n 표식
+# 3) 서버 팩: 5개 언어 존재 + 번역 완료 팩(ja/zh_cn/es)은 실제 번역본
 # ============================================================
 @pytest.mark.parametrize("lang", LANGS)
 def test_mbti_contrast_pack_exists_for_every_lang(lang):
@@ -156,17 +193,45 @@ def test_mbti_contrast_pack_exists_for_every_lang(lang):
     assert set(pack["LINK"]) == {"match", "contrast", "balanced"}
 
 
-@pytest.mark.parametrize("lang", [l for l in LANGS if l not in AUTHORED_LANGS])
-def test_translated_packs_carry_todo_marker(lang):
-    """미번역 팩은 en 복사본임을 표시해야 한다(번역 누락을 조용히 넘기지 않음)."""
+@pytest.mark.parametrize("lang", TRANSLATED_LANGS)
+def test_translated_packs_are_complete(lang):
+    """번역 완료 팩(ja/zh_cn/es)이 실제 번역본인지 검증한다.
+
+    ⚠️ en 복사본을 요구하지 않는다(2026-12-02 번역 완료).
+    대신 (a) 미번역 표식이 없고, (b) 키 구조가 en 과 같고,
+    (c) 자리표시자가 en 과 같고, (d) 값이 en 과 같은 항목이 없음을 확인한다.
+    """
     with open(DATA_DIR / lang / "mbti_contrast.json", "r", encoding="utf-8") as f:
         pack = json.load(f)
     with open(DATA_DIR / "en" / "mbti_contrast.json", "r", encoding="utf-8") as f:
         en = json.load(f)
-    assert "TODO-i18n" in str(pack.get("_TODO_I18N", "")), f"{lang}: _TODO_I18N 표식 없음"
-    assert pack["AXIS_MODULES"] == en["AXIS_MODULES"]
-    assert pack["LINK"] == en["LINK"]
-    assert pack["SLOTS"] == en["SLOTS"]
+
+    # (a) 미번역 표식 없음
+    assert "_TODO_I18N" not in pack, f"{lang}: _TODO_I18N 표식이 남아 있음"
+
+    # (b) 문자열 값 경로 집합이 en 과 동일
+    flat = _flatten_strings(pack)
+    en_flat = _flatten_strings(en)
+    missing = sorted(set(en_flat) - set(flat))
+    extra = sorted(set(flat) - set(en_flat))
+    assert not missing and not extra, (
+        f"{lang}: 경로 집합 불일치 (누락 {missing[:10]} / 추가 {extra[:10]})"
+    )
+
+    # (c) 자리표시자 집합이 en 과 동일
+    ph_mismatch = [
+        path for path in en_flat
+        if _placeholders(flat[path]) != _placeholders(en_flat[path])
+    ]
+    assert not ph_mismatch, f"{lang}: 자리표시자 불일치 {ph_mismatch[:10]}"
+
+    # (d) en 과 값이 같은 항목이 없어야 한다(메타 키 제외)
+    same_as_en = [
+        path for path in en_flat
+        if not _is_meta_path(path) and flat[path] == en_flat[path]
+    ]
+    assert not same_as_en, f"{lang}: en 과 같은 값이 남은 경로: {same_as_en}"
+
 
 
 # ============================================================

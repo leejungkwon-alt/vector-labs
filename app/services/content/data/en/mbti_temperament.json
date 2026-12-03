@@ -1,12 +1,12 @@
 {
   "i18n_rule": "mbti_temperament",
-  "TITLE": "Expected nature from your Saju",
+  "TITLE": "Natural temperament from your Saju",
   "HEADLINE": {
-    "single": "Your Saju points to a {type} way of being",
-    "pair": "Your Saju points to a {a} or {b} way of being"
+    "single": "Your Saju-based natural temperament is close to {type}",
+    "pair": "Your Saju-based natural temperament is close to {a} or {b}"
   },
   "HEADLINE_NOTE": "(a for-fun read)",
-  "DISCLAIMER": "This is a for-fun read, not a test. There are no right or wrong answers.",
+  "DISCLAIMER": "This is a lighthearted read, not a test. There are no right or wrong answers, so take it as a gentle clue to understanding yourself.",
   "AXIS_TITLES": {
     "ei": "How you face the world",
     "sn": "How you take things in",

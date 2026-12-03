@@ -1,25 +1,25 @@
 {
   "i18n_rule": "mbti_contrast",
   "TITLE": "Saju × MBTI, side by side",
-  "MBTI_STYLE_NOTE": "Your own MBTI pick — not an official test result",
+  "MBTI_STYLE_NOTE": "This is the MBTI style you picked yourself, not an official test result.",
   "AXIS_MODULES": {
     "outward": {
       "label": "Reaching outward",
-      "body": "People give you energy, so this chart leans outward. Starting things and moving feels easier."
+      "body": "This chart gives you energy around people and out in the world. Starting something new or heading out may feel easier."
     },
     "inward": {
       "label": "Gathering inward",
-      "body": "Sorting things out alone feels easier for this chart. You move once your mind settles."
+      "body": "This chart feels most at ease sorting thoughts out quietly alone. Once your mind settles, you can move steadily."
     },
     "balanced": {
       "label": "Both sides at once",
-      "body": "Your chart is hard to call one side. Some days you step out, some days you pull back."
+      "body": "Your chart is hard to call one side. You may step out or pull back to rest as the flow changes."
     }
   },
   "LINK": {
     "match": {
       "headline": "Your energy direction follows your inborn temperament",
-      "body": "Your own pick and your chart agree on the direction. That usually reads as a fairly steady way of showing up."
+      "body": "Your own pick and your chart agree on the direction. This may mean your natural self has carried on without strain."
     },
     "contrast": {
       "headline": "Your energy direction may have shifted as you grew",
@@ -32,16 +32,16 @@
   },
   "LINK_VARIANTS": {
     "outward_E": {
-      "body": "Your inborn pull and your current style point the same way. Much of what you do likely comes naturally. When you feel energized, ride that flow."
+      "body": "Your inborn pull and your current style point the same way. Much of what you do likely comes naturally. When you need energy, ride the flow of moving among people."
     },
     "outward_I": {
-      "body": "Your chart leans outward, yet you feel more inward now. Roles may have made a quieter style feel familiar. Both can be true. Sometimes raise your hand first for something you care about."
+      "body": "Your chart leans outward, though you feel more inward right now. Your roles may have made a quieter approach feel familiar. Both can be true. Every now and then, try raising your hand first for something you truly care about."
     },
     "inward_I": {
-      "body": "Your inborn pull and your current style look alike. You probably know that quiet time recharges you. Try not to put it off."
+      "body": "Your inborn pull and your current style look alike. Time alone to sort things out may be what recharges you. Try not to put it off, even when busy."
     },
     "inward_E": {
-      "body": "Your chart leans toward quiet sorting-out, yet you move among people now. Your role may have shaped that. Both can be true. Set aside time to sort things out alone."
+      "body": "Your chart leans toward quiet sorting-out, yet you move among people a lot now. Your role may have shaped that. Both can be true. Set aside time to sort things out alone."
     }
   },
   "DAY_STEM_OVERLAY": {
@@ -59,29 +59,29 @@
   "SLOTS": {
     "layer": {
       "title": "Outside and inside differ",
-      "body": "How you look to others and how you are alone don't have to match. Neither one needs to be declared the real you."
+      "body": "How you come across to others and how you are on your own can differ. You don't have to pick just one; both are parts of you."
     },
     "environment": {
       "title": "Shaped by role",
-      "body": "If a role long pushed your outside one way, that may not reflect your inside. Notice where you feel lighter after a change of scene."
+      "body": "If a role long shaped your outside one way, it may feel different from how you feel inside. Notice which side feels lighter when you set the role down for a while."
     },
     "hidden": {
-      "title": "The hidden grain",
-      "body": "Watch which way you lean just before a decision. Feeling charged after people, or only settled alone, is a good clue."
+      "title": "Your hidden side",
+      "body": "Notice where your heart leans just before a decision. Feeling charged after people, or only settled alone, can be a clue."
     },
     "complement": {
-      "title": "Practised on purpose",
-      "body": "Sometimes people train the opposite side by choice. Your outside becomes the way effort built, your inside the way you drift when relaxed."
+      "title": "Practiced on purpose",
+      "body": "Sometimes people train the opposite side on purpose. Your outside may be a direction built by effort, and your inside the way you drift back when relaxed."
     }
   },
-  "HOURLY_NOTICE": "Birth time was unknown, so the hour pillar was not used. Signals that need the hour have been left out.",
-  "DISCLAIMER": "A for-fun reflection. This is not an assessment, and there are no right or wrong answers.",
-  "COMPARE_INTRO": "We set the inborn temperament your Saju points to beside the shaped self in the MBTI you picked, across four simple measures. Environment, experience, and the roles we take on can shape people differently from how they started, so being different does not mean being wrong.",
+  "HOURLY_NOTICE": "Your birth time was unknown, so the hour pillar was not used. We left out what needs the hour and looked at the bigger flow.",
+  "DISCLAIMER": "This is a lighthearted comparison, not a test. There are no right or wrong answers, so read it with an open, relaxed mind.",
+  "COMPARE_INTRO": "We placed the natural temperament your Saju points to alongside the self you've shaped over time, reflected in the MBTI you chose, across four areas. Environment, experiences, and roles can shape how we grow, so looking different from how you started doesn't mean anything is wrong.",
   "COMPARE_SUMMARY": {
-    "none": "Your inborn temperament and your shaped self look about the same. It can mean your surroundings fit who you already were, or that you have moved through life easily.",
-    "one": "Only one measure differs. Most of the time you stay close to your inborn side, and that one part may have been shaped along the way.",
+    "none": "Your inborn temperament and your shaped self look about the same. It may mean your surroundings fit who you already were, or that you have moved through life naturally.",
+    "one": "Only one area differs. For the most part, you stay close to your natural side, while that one aspect may have been shaped along your journey.",
     "two": "Two measures differ. Your inborn side and your shaped self are about half and half. Environment or roles may have shifted some of it.",
-    "three_plus": "Three or more differ. School, work, family, and culture may have shaped you quite differently from how you started. This does not mean one side is the real you; both are you."
+    "three_plus": "Three or more differ. School, work, family, and culture may have shaped you quite differently from how you started. It does not mean one side is more right; both are you."
   },
   "COMPARE_OPEN_NOTE": "Measures we did not compare: {axes}. Your inborn temperament is not clearly on one side there, so either way is a natural range.",
   "COMPARE_COUNT": "Your inborn temperament shows clearly on {sure} measures. Of those, {match} line up with who you are now.",

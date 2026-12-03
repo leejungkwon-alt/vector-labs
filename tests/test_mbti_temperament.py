@@ -417,13 +417,60 @@ def test_two_letter_lines_use_new_wording_en():
 
 
 @pytest.mark.parametrize("lang", ["ja", "zh_cn", "es"])
-def test_untranslated_packs_match_en(lang):
+def test_translated_packs_are_complete(lang):
+    """번역 완료 팩(ja/zh_cn/es)이 실제 번역본인지 검증한다.
+
+    ⚠️ en 복사본을 요구하지 않는다(2026-12-02 번역 완료).
+    (a) 미번역 표식 없음 (b) 경로 집합 = en (c) 자리표시자 집합 = en
+    (d) i18n_rule·"_" 시작 키를 뺀 값이 en 과 같은 항목 없음.
+    """
+    import re
+
     en = _pack("en")
     pack = _pack(lang)
-    assert "TODO-i18n" in str(pack.get("_TODO_I18N", ""))
-    for key in ("TITLE", "HEADLINE", "HEADLINE_NOTE", "DISCLAIMER",
-                "AXIS_TITLES", "AXIS_LINES", "EVIDENCE"):
-        assert pack[key] == en[key], f"{lang}: {key} 불일치"
+
+    # (a) 미번역 표식 없음
+    assert "_TODO_I18N" not in pack, f"{lang}: _TODO_I18N 표식이 남아 있음"
+
+    # 문자열 값만 점 경로로 평탄화
+    def flatten(node, prefix="", out=None):
+        if out is None:
+            out = {}
+        if isinstance(node, dict):
+            for k, v in node.items():
+                flatten(v, f"{prefix}.{k}" if prefix else str(k), out)
+        elif isinstance(node, list):
+            for idx, v in enumerate(node):
+                flatten(v, f"{prefix}[{idx}]", out)
+        elif isinstance(node, str):
+            out[prefix] = node
+        return out
+
+    def phs(text):
+        return set(re.findall(r"\{[^{}]+\}", text or ""))
+
+    def is_meta(path):
+        last = path.split(".")[-1]
+        return last == "i18n_rule" or last.startswith("_")
+
+    flat = flatten(pack)
+    en_flat = flatten(en)
+
+    # (b) 경로 집합이 en 과 동일
+    missing = sorted(set(en_flat) - set(flat))
+    extra = sorted(set(flat) - set(en_flat))
+    assert not missing and not extra, (
+        f"{lang}: 경로 집합 불일치 (누락 {missing[:10]} / 추가 {extra[:10]})"
+    )
+
+    # (c) 자리표시자 집합이 en 과 동일
+    ph_mismatch = [p for p in en_flat if phs(flat[p]) != phs(en_flat[p])]
+    assert not ph_mismatch, f"{lang}: 자리표시자 불일치 {ph_mismatch[:10]}"
+
+    # (d) en 과 값이 같은 항목이 없어야 한다(메타 키 제외)
+    same_as_en = [p for p in en_flat if not is_meta(p) and flat[p] == en_flat[p]]
+    assert not same_as_en, f"{lang}: en 과 같은 값이 남은 경로: {same_as_en}"
+
 
 
 # ============================================================

@@ -1,96 +1,95 @@
 {
-  "_TODO_I18N": "en copy — translate before shipping (TODO-i18n)",
   "i18n_rule": "mbti_contrast",
-  "TITLE": "Saju × MBTI, side by side",
-  "MBTI_STYLE_NOTE": "Your own MBTI pick — not an official test result",
+  "TITLE": "四柱推命 × MBTI の比較",
+  "MBTI_STYLE_NOTE": "自分で選んだMBTIの傾向です。公式検査の結果ではありません。",
   "AXIS_MODULES": {
     "outward": {
-      "label": "Reaching outward",
-      "body": "People give you energy, so this chart leans outward. Starting things and moving feels easier."
+      "label": "外へ向かう傾向",
+      "body": "人と過ごしたり外で動いたりすると力が湧く命式です。新しく始めたり外に出たりするのが楽に感じられるかもしれません。"
     },
     "inward": {
-      "label": "Gathering inward",
-      "body": "Sorting things out alone feels easier for this chart. You move once your mind settles."
+      "label": "内にまとめる傾向",
+      "body": "ひとりで静かに考えを整理する時間に、一番ホッとできるタイプです。心の中が整ってきたら、しっかり動き出せるかもしれません。"
     },
     "balanced": {
-      "label": "Both sides at once",
-      "body": "Your chart is hard to call one side. Some days you step out, some days you pull back."
+      "label": "内と外がともにある傾向",
+      "body": "どちらか一方とは言い切れない、柔軟なバランスを持っています。その時々の流れに合わせて、前に出たり、一歩引いて休んだりできるかもしれません。"
     }
   },
   "LINK": {
     "match": {
-      "headline": "Your energy direction follows your inborn temperament",
-      "body": "Your own pick and your chart agree on the direction. That usually reads as a fairly steady way of showing up."
+      "headline": "エネルギーの向きは、生まれ持ったままです",
+      "body": "自分で選んだ傾向と命式が示す方向が同じです。無理をせず、生まれ持った自分らしさが続いてきたということかもしれません。"
     },
     "contrast": {
-      "headline": "Your energy direction may have shifted as you grew",
-      "body": "Your chart may point one way, but you may feel the other. Both can be true. Roles can shape how you show up."
+      "headline": "エネルギーの向きは、歩む中で変わってきたのかもしれません",
+      "body": "命式は一方を指していても、あなたの感覚は別の方向かもしれません。どちらも本当でありえます。役割によって、見せ方が変わることもあります。"
     },
     "balanced": {
-      "headline": "Your energy direction is hard to pin to one side",
-      "body": "Neither one points firmly one way. It may sit better as a range you move around than a fixed label."
+      "headline": "エネルギーの向きは、どちらか一方に決めにくい傾向です",
+      "body": "どちらもはっきり一方を指していません。今日はこちら、明日はあちら、と動ける幅として捉えるとよさそうです。"
     }
   },
   "LINK_VARIANTS": {
     "outward_E": {
-      "body": "Your inborn pull and your current style point the same way. Much of what you do likely comes naturally. When you feel energized, ride that flow."
+      "body": "生まれ持った傾向と今のスタイルが同じ方向です。自然に出てくる姿が多かったのでしょう。エネルギーが必要なときは、人の中で動く流れに乗ってみてください。"
     },
     "outward_I": {
-      "body": "Your chart leans outward, yet you feel more inward now. Roles may have made a quieter style feel familiar. Both can be true. Sometimes raise your hand first for something you care about."
+      "body": "命式は外向きですが、今は内向きに感じています。役割のせいで慎重な姿が身についたのかもしれません。どちらも本当でありえます。ときには気になることに自分から手を挙げてみてください。"
     },
     "inward_I": {
-      "body": "Your inborn pull and your current style look alike. You probably know that quiet time recharges you. Try not to put it off."
+      "body": "生まれ持った気質と今のスタイルがよく似ています。ひとりで静かに思考を整理する時間が、あなたにとって大切な充電になっているのかもしれません。忙しいときこそ、その時間を後回しにしないでくださいね。"
     },
     "inward_E": {
-      "body": "Your chart leans toward quiet sorting-out, yet you move among people now. Your role may have shaped that. Both can be true. Set aside time to sort things out alone."
+      "body": "命式は静かに整理するタイプですが、今は人の中でよく動いています。役割がそうさせたのかもしれません。どちらも本当でありえます。ひとりで整理する時間を意識して作ってみてください。"
     }
   },
   "DAY_STEM_OVERLAY": {
-    "甲": "There is a pull to grow straight upward.",
-    "乙": "There is a pull to bend without breaking.",
-    "丙": "There is a pull to shine and make things visible.",
-    "丁": "There is a pull to burn small but long.",
-    "戊": "There is a pull to stand firm and hold ground.",
-    "己": "There is a pull to tend and level things out.",
-    "庚": "There is a pull to cut through and clear a path.",
-    "辛": "There is a pull to refine until it is clear.",
-    "壬": "There is a pull to flow wide and hold a lot.",
-    "癸": "There is a pull to seep in and nourish quietly."
+    "甲": "まっすぐ上へ伸びていこうとする気配が宿っています。",
+    "乙": "しなやかに曲がっても折れない気配が宿っています。",
+    "丙": "明るく表に現れて照らそうとする気配が宿っています。",
+    "丁": "小さくても長く燃え続ける気配が宿っています。",
+    "戊": "どっしりと腰を据えようとする気配が宿っています。",
+    "己": "ならして整え、丁寧に育てようとする気配が宿っています。",
+    "庚": "断ち切って整理し、前へ進もうとする気配が宿っています。",
+    "辛": "磨いて整え、澄んだものにしようとする気配が宿っています。",
+    "壬": "広く流れて包み込もうとする気配が宿っています。",
+    "癸": "そっと染み込んで潤そうとする気配が宿っています。"
   },
   "SLOTS": {
     "layer": {
-      "title": "Outside and inside differ",
-      "body": "How you look to others and how you are alone don't have to match. Neither one needs to be declared the real you."
+      "title": "外側と内側は層が違います",
+      "body": "人前で見せる姿と、ひとりでいるときの姿は違っていてかまいません。どちらか一方を選ぶ必要はなく、どちらも大切なあなたの一部です。"
     },
     "environment": {
-      "title": "Shaped by role",
-      "body": "If a role long pushed your outside one way, that may not reflect your inside. Notice where you feel lighter after a change of scene."
+      "title": "立場や役割に合わせたもの",
+      "body": "役割のために外側の姿を一方に合わせてきた時間が長いと、内側とは違って感じられることがあります。役割をしばらく置いたとき、楽になるのはどちらか見てみましょう。"
     },
     "hidden": {
-      "title": "The hidden grain",
-      "body": "Watch which way you lean just before a decision. Feeling charged after people, or only settled alone, is a good clue."
+      "title": "隠れた傾向",
+      "body": "決める直前に、心がどちらに傾くか見てみましょう。人と会ったあとに元気が出るのか、ひとりでないと整理できないのかが手がかりになるかもしれません。"
     },
     "complement": {
-      "title": "Practised on purpose",
-      "body": "Sometimes people train the opposite side by choice. Your outside becomes the way effort built, your inside the way you drift when relaxed."
+      "title": "あえて身につけた側",
+      "body": "生まれ持った方向と反対側を、あえて練習してきた人もいます。外側は努力で育てた方向で、内側は楽なときに戻る方向かもしれません。"
     }
   },
-  "HOURLY_NOTICE": "Birth time was unknown, so the hour pillar was not used. Signals that need the hour have been left out.",
-  "DISCLAIMER": "A for-fun reflection. This is not an assessment, and there are no right or wrong answers.",
-  "COMPARE_INTRO": "We set the inborn temperament your Saju points to beside the shaped self in the MBTI you picked, across four simple measures. Environment, experience, and the roles we take on can shape people differently from how they started, so being different does not mean being wrong.",
+  "HOURLY_NOTICE": "出生時刻がわからないため、時柱は使っていません。時刻が必要な部分は除き、大きな流れを中心に見ました。",
+  "DISCLAIMER": "楽しむための比較で、検査ではありません。正解も不正解もないので、リラックスして読んでくださいね。",
+  "COMPARE_INTRO": "四柱推命が示す生まれ持った気質と、選んだMBTIに表れるこれまで育まれてきた自分を、4つの視点で並べてみました。環境や経験、担ってきた役割によって、人は生まれ持った姿と違って育つことがあります。違って見えても、間違いではありません。",
   "COMPARE_SUMMARY": {
-    "none": "Your inborn temperament and your shaped self look about the same. It can mean your surroundings fit who you already were, or that you have moved through life easily.",
-    "one": "Only one measure differs. Most of the time you stay close to your inborn side, and that one part may have been shaped along the way.",
-    "two": "Two measures differ. Your inborn side and your shaped self are about half and half. Environment or roles may have shifted some of it.",
-    "three_plus": "Three or more differ. School, work, family, and culture may have shaped you quite differently from how you started. This does not mean one side is the real you; both are you."
+    "none": "生まれ持った気質と育ってきた自分は、ほぼ同じ側です。環境がもともとの自分に合っていた、または自然に過ごしてこられたということかもしれません。",
+    "one": "違うのは1つの基準だけです。多くの場面では生まれ持った側に近く、その1つだけが歩む中で育ったのかもしれません。",
+    "two": "違うのは2つの基準です。生まれ持った側と育ってきた自分が半々です。環境や役割で変わった部分があるかもしれません。",
+    "three_plus": "3つ以上で違う傾向が見られます。学校や職場、家族、文化などの環境の中で、生まれ持った姿とはかなり違う自分が育ってきたのかもしれません。どちらか一方が正しいわけではなく、どちらも大切なあなた自身です。"
   },
-  "COMPARE_OPEN_NOTE": "Measures we did not compare: {axes}. Your inborn temperament is not clearly on one side there, so either way is a natural range.",
-  "COMPARE_COUNT": "Your inborn temperament shows clearly on {sure} measures. Of those, {match} line up with who you are now.",
-  "COMPARE_COUNT_NONE": "Your inborn temperament shows clearly on {sure} measures. None of those line up with who you are now.",
+  "COMPARE_OPEN_NOTE": "比べなかった基準：{axes}。生まれ持った気質がそこでは一方にはっきり偏っていないため、どちら側でも自然な幅です。",
+  "COMPARE_COUNT": "生まれ持った気質がはっきり見える基準は{sure}個です。そのうち{match}個は、今の自分と同じ側です。",
+  "COMPARE_COUNT_NONE": "生まれ持った気質がはっきり見える基準は{sure}個です。そのうち、今の自分と同じ側のものはありません。",
   "COMPARE_AXIS_NAMES": {
-    "ei": "Energy (E/I)",
-    "sn": "Taking in information (S/N)",
-    "tf": "Decision style (T/F)",
-    "jp": "Lifestyle (J/P)"
+    "ei": "エネルギーの向き(E/I)",
+    "sn": "情報の受け取り方(S/N)",
+    "tf": "判断の基準(T/F)",
+    "jp": "生活スタイル(J/P)"
   }
 }

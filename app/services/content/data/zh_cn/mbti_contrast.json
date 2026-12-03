@@ -1,96 +1,95 @@
 {
-  "_TODO_I18N": "en copy — translate before shipping (TODO-i18n)",
   "i18n_rule": "mbti_contrast",
-  "TITLE": "Saju × MBTI, side by side",
-  "MBTI_STYLE_NOTE": "Your own MBTI pick — not an official test result",
+  "TITLE": "八字 × MBTI 对照",
+  "MBTI_STYLE_NOTE": "这是你自己选的MBTI倾向，不是官方测试结果。",
   "AXIS_MODULES": {
     "outward": {
-      "label": "Reaching outward",
-      "body": "People give you energy, so this chart leans outward. Starting things and moving feels easier."
+      "label": "向外舒展的倾向",
+      "body": "这个八字在人群中、在外面活动时更有精神。开始新事物或走出去时可能更轻松。"
     },
     "inward": {
-      "label": "Gathering inward",
-      "body": "Sorting things out alone feels easier for this chart. You move once your mind settles."
+      "label": "向内收拢的倾向",
+      "body": "这个八字独自安静整理思绪时更自在。心定下来之后，就能稳稳地行动。"
     },
     "balanced": {
-      "label": "Both sides at once",
-      "body": "Your chart is hard to call one side. Some days you step out, some days you pull back."
+      "label": "内外并存的倾向",
+      "body": "从八字来看，很难说偏向哪一边。会随着节奏时而向前，时而退后休息。"
     }
   },
   "LINK": {
     "match": {
-      "headline": "Your energy direction follows your inborn temperament",
-      "body": "Your own pick and your chart agree on the direction. That usually reads as a fairly steady way of showing up."
+      "headline": "能量方向与天生的样子一致",
+      "body": "你选择的倾向与命盘指向的方向一致。这可能说明你一直很自然地做自己，没有刻意勉强。"
     },
     "contrast": {
-      "headline": "Your energy direction may have shifted as you grew",
-      "body": "Your chart may point one way, but you may feel the other. Both can be true. Roles can shape how you show up."
+      "headline": "能量方向可能在成长中有所变化",
+      "body": "你天生的倾向和现在的样子可能有些不同，但现在的你也许觉得这样更自在。两种样子都可能成立，而且角色也会影响你呈现出来的样子。"
     },
     "balanced": {
-      "headline": "Your energy direction is hard to pin to one side",
-      "body": "Neither one points firmly one way. It may sit better as a range you move around than a fixed label."
+      "headline": "能量方向很难定在某一边",
+      "body": "两边都没有明确指向某一方。把它看作今天偏这边、明天偏那边的一段弹性范围就好。"
     }
   },
   "LINK_VARIANTS": {
     "outward_E": {
-      "body": "Your inborn pull and your current style point the same way. Much of what you do likely comes naturally. When you feel energized, ride that flow."
+      "body": "天生的倾向和现在的风格方向一致。你的很多表现可能都很自然。需要能量时，不妨顺着在人群中行动的节奏。"
     },
     "outward_I": {
-      "body": "Your chart leans outward, yet you feel more inward now. Roles may have made a quieter style feel familiar. Both can be true. Sometimes raise your hand first for something you care about."
+      "body": "八字偏外向，但你现在觉得自己更偏内向。角色可能让谨慎的样子变得更熟悉。两者都可能成立。偶尔也可以对在意的事先举手。"
     },
     "inward_I": {
-      "body": "Your inborn pull and your current style look alike. You probably know that quiet time recharges you. Try not to put it off."
+      "body": "你天生的气质和现在的样子非常相似。独自安静地整理思绪，可能正是你充电的方式。再忙也别忘了给自己留出这段时间。"
     },
     "inward_E": {
-      "body": "Your chart leans toward quiet sorting-out, yet you move among people now. Your role may have shaped that. Both can be true. Set aside time to sort things out alone."
+      "body": "八字偏向安静地整理，但你现在在人群中很活跃。可能是你的角色造成的。两者都可能成立。不妨有意安排独自整理的时间。"
     }
   },
   "DAY_STEM_OVERLAY": {
-    "甲": "There is a pull to grow straight upward.",
-    "乙": "There is a pull to bend without breaking.",
-    "丙": "There is a pull to shine and make things visible.",
-    "丁": "There is a pull to burn small but long.",
-    "戊": "There is a pull to stand firm and hold ground.",
-    "己": "There is a pull to tend and level things out.",
-    "庚": "There is a pull to cut through and clear a path.",
-    "辛": "There is a pull to refine until it is clear.",
-    "壬": "There is a pull to flow wide and hold a lot.",
-    "癸": "There is a pull to seep in and nourish quietly."
+    "甲": "带有笔直向上生长的气息。",
+    "乙": "带有柔韧弯曲却不折断的气息。",
+    "丙": "带有明亮外显、照亮四周的气息。",
+    "丁": "带有虽小却能长久燃烧的气息。",
+    "戊": "带有厚实稳重、安稳扎根的气息。",
+    "己": "带有抚平整理、用心培育的气息。",
+    "庚": "带有果断取舍、整理后向前的气息。",
+    "辛": "带有精雕细琢、追求清透的气息。",
+    "壬": "带有宽广流动、包容万物的气息。",
+    "癸": "带有悄然渗透、默默滋润的气息。"
   },
   "SLOTS": {
     "layer": {
-      "title": "Outside and inside differ",
-      "body": "How you look to others and how you are alone don't have to match. Neither one needs to be declared the real you."
+      "title": "外在与内在层次不同",
+      "body": "在别人面前的样子和独处时的样子可以不一样。不必二选一，它们都是你的一部分。"
     },
     "environment": {
-      "title": "Shaped by role",
-      "body": "If a role long pushed your outside one way, that may not reflect your inside. Notice where you feel lighter after a change of scene."
+      "title": "为适应位置与角色而形成",
+      "body": "如果长期因为角色而让外在偏向一边，可能和内心感受不同。试着看看暂时放下角色时，哪一边让你更轻松。"
     },
     "hidden": {
-      "title": "The hidden grain",
-      "body": "Watch which way you lean just before a decision. Feeling charged after people, or only settled alone, is a good clue."
+      "title": "藏在内心的倾向",
+      "body": "做决定之前，留意一下心倾向哪一边。见人之后更有精神，还是独处才能理清思绪，可能是一个线索。"
     },
     "complement": {
-      "title": "Practised on purpose",
-      "body": "Sometimes people train the opposite side by choice. Your outside becomes the way effort built, your inside the way you drift when relaxed."
+      "title": "刻意练习出的一面",
+      "body": "有些人会刻意练习与天生相反的一面。外在可能是靠努力建立的方向，内在则是放松时回到的方向。"
     }
   },
-  "HOURLY_NOTICE": "Birth time was unknown, so the hour pillar was not used. Signals that need the hour have been left out.",
-  "DISCLAIMER": "A for-fun reflection. This is not an assessment, and there are no right or wrong answers.",
-  "COMPARE_INTRO": "We set the inborn temperament your Saju points to beside the shaped self in the MBTI you picked, across four simple measures. Environment, experience, and the roles we take on can shape people differently from how they started, so being different does not mean being wrong.",
+  "HOURLY_NOTICE": "因为不知道出生时间，所以没有使用时柱。需要时间的部分已略去，主要看大的整体趋势。",
+  "DISCLAIMER": "这是一份轻松的对照参考，不是测试，也没有对错之分，请用轻松的心情阅读。",
+  "COMPARE_INTRO": "我们用四个维度，把八字所指的天生气质，和你所选MBTI中被生活塑造的自己并排放在一起。环境、经历和承担的角色，可能让人长成与起点不同的样子。看起来不同，并不代表错了。",
   "COMPARE_SUMMARY": {
-    "none": "Your inborn temperament and your shaped self look about the same. It can mean your surroundings fit who you already were, or that you have moved through life easily.",
-    "one": "Only one measure differs. Most of the time you stay close to your inborn side, and that one part may have been shaped along the way.",
-    "two": "Two measures differ. Your inborn side and your shaped self are about half and half. Environment or roles may have shifted some of it.",
-    "three_plus": "Three or more differ. School, work, family, and culture may have shaped you quite differently from how you started. This does not mean one side is the real you; both are you."
+    "none": "你天生的气质和现在塑造出的自己几乎一致。这可能说明你的成长环境与本来的你很契合，或者你一直都能自在地做自己。",
+    "one": "只有一个维度不同。大多数时候你贴近天生的一面，只有这一部分可能是在成长中被塑造的。",
+    "two": "有两个维度不同。天生的一面与被塑造的自己各占一半。环境或角色可能改变了其中一部分。",
+    "three_plus": "有三个或更多维度不同。学校、职场、家庭和文化等环境，可能把你塑造得与起点相当不同。这并不表示哪一边更对，两者都是你。"
   },
-  "COMPARE_OPEN_NOTE": "Measures we did not compare: {axes}. Your inborn temperament is not clearly on one side there, so either way is a natural range.",
-  "COMPARE_COUNT": "Your inborn temperament shows clearly on {sure} measures. Of those, {match} line up with who you are now.",
-  "COMPARE_COUNT_NONE": "Your inborn temperament shows clearly on {sure} measures. None of those line up with who you are now.",
+  "COMPARE_OPEN_NOTE": "未对照的维度：{axes}。你的天生气质在这里并不明显偏向某一边，所以哪一边都属于自然的范围。",
+  "COMPARE_COUNT": "天生气质表现得很清晰的维度有{sure}个。其中{match}个与现在的你在同一边。",
+  "COMPARE_COUNT_NONE": "天生气质表现得很清晰的维度有{sure}个。其中没有一个与现在的你在同一边。",
   "COMPARE_AXIS_NAMES": {
-    "ei": "Energy (E/I)",
-    "sn": "Taking in information (S/N)",
-    "tf": "Decision style (T/F)",
-    "jp": "Lifestyle (J/P)"
+    "ei": "能量方向(E/I)",
+    "sn": "获取信息的方式(S/N)",
+    "tf": "判断标准(T/F)",
+    "jp": "生活方式(J/P)"
   }
 }

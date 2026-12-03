@@ -1,86 +1,85 @@
 {
-  "_TODO_I18N": "en copy — translate before shipping (TODO-i18n)",
   "i18n_rule": "mbti_temperament",
-  "TITLE": "Expected nature from your Saju",
+  "TITLE": "基于八字的天生气质",
   "HEADLINE": {
-    "single": "Your Saju points to a {type} way of being",
-    "pair": "Your Saju points to a {a} or {b} way of being"
+    "single": "基于八字的天生气质，接近 {type}",
+    "pair": "基于八字的天生气质，接近 {a} 或 {b}"
   },
-  "HEADLINE_NOTE": "(a for-fun read)",
-  "DISCLAIMER": "This is a for-fun read, not a test. There are no right or wrong answers.",
+  "HEADLINE_NOTE": "（供娱乐参考的解读）",
+  "DISCLAIMER": "这是一份轻松的参考解读，不是测试，也没有对错之分。把它当作了解自己的一个小提示，放松阅读就好。",
   "AXIS_TITLES": {
-    "ei": "How you face the world",
-    "sn": "How you take things in",
-    "tf": "How you decide",
-    "jp": "How you get things done"
+    "ei": "向外与向内的方向",
+    "sn": "看待事物的方式",
+    "tf": "做判断时",
+    "jp": "处理事情的方式"
   },
   "AXIS_LINES": {
     "ei": {
-      "E": "Your Saju leans toward reaching outward.",
-      "I": "Your Saju leans toward gathering inward.",
-      "EI": "Reaching outward and gathering inward feel about even."
+      "E": "从八字来看，更接近向外舒展的一面。",
+      "I": "从八字来看，更接近向内收拢的一面。",
+      "EI": "向外舒展和向内收拢的力量差不多。"
     },
     "sn": {
-      "S": "Your Saju leans toward the facts in front of you.",
-      "N": "Your Saju leans toward picturing what comes next.",
-      "SN": "The facts in front of you and picturing what comes next feel about even."
+      "S": "从八字来看，更接近眼前的事实。",
+      "N": "从八字来看，更接近描绘未来的一面。",
+      "SN": "眼前的事实和描绘未来的力量差不多。"
     },
     "tf": {
-      "T": "Your Saju leans toward weighing principles.",
-      "F": "Your Saju leans toward the heart.",
-      "TF": "Weighing principles and caring for hearts feel about even."
+      "T": "从八字来看，更接近讲究原则的一面。",
+      "F": "从八字来看，更接近顾及人心的一面。",
+      "TF": "讲究原则和体察人心的力量差不多。"
     },
     "jp": {
-      "J": "Your Saju leans toward planning.",
-      "P": "Your Saju leans toward going with the moment.",
-      "JP": "There is no clear signal for planning versus going with the moment."
+      "J": "从八字来看，更接近按计划行事的一面。",
+      "P": "从八字来看，更接近随机应变的一面。",
+      "JP": "没有明确的信号显示更偏计划还是更偏随性。"
     }
   },
   "EVIDENCE": {
     "ei": {
-      "S1_STRONG_DAY_MASTER": "You have plenty of inner fuel, so you tend to move first.",
-      "S2_YEOKMA": "There is a pull to keep moving to new places.",
-      "S3_DAY_CHONG": "You pick change over staying put.",
-      "S4_HAS_CHONG": "A restless spot makes you work things out by moving.",
-      "S6_GWEGANG": "You step forward when others hold back.",
-      "S7_YANGIN": "You push hard and do not back off easily.",
-      "S8_SANGGWAN": "You question fixed rules and want to try your own way.",
-      "S9_PYEONGWAN": "You meet obstacles head-on and push through.",
-      "S12_CHALLENGER": "You find energy in a crunch.",
-      "S13_FIRE_DOMINANT": "You carry heat inside and let it show.",
-      "S14_WOOD_DOMINANT": "A strong push to grow opens new paths for you.",
-      "S15_EARTH_DEFICIENT": "With less steady ground, you keep moving.",
-      "S16_YONGSIN_EXPRESS": "You let extra energy out by expressing it.",
-      "N1_HWAGAE": "Time alone is what fills you up.",
-      "N2_WEAK_DAY_MASTER": "You read the room and adjust as you go.",
-      "N3_FIRE_DEFICIENT": "Quiet and warm suits you better.",
-      "N4_METAL_DEFICIENT": "You smooth things over rather than clash.",
-      "N5_WATER_DEFICIENT": "You wait and check until things feel sure.",
-      "N6_JEONGGWAN": "You follow the order and the rules as you move.",
-      "N7_DAY_HE": "You settle down near the people close to you."
+      "S1_STRONG_DAY_MASTER": "内在的力量比较充足，往往先行动。",
+      "S2_YEOKMA": "有不断前往新地方的趋势。",
+      "S3_DAY_CHONG": "比起待在原地，更愿意选择变化。",
+      "S4_HAS_CHONG": "内心有不安定之处，会向外释放出来。",
+      "S6_GWEGANG": "在大家犹豫时有站出来的力量。",
+      "S7_YANGIN": "推进力很强，不会轻易退让。",
+      "S8_SANGGWAN": "对既定的框架抱有疑问，想要尝试新方式。",
+      "S9_PYEONGWAN": "遇到障碍时，习惯正面迎上去跨过。",
+      "S12_CHALLENGER": "越是紧要关头，反而越有力量。",
+      "S13_FIRE_DOMINANT": "内心热力充沛，习惯把它表现出来。",
+      "S14_WOOD_DOMINANT": "向外生长的力量强，善于开辟新路。",
+      "S15_EARTH_DEFICIENT": "起稳定作用的根基较少，所以常常行动。",
+      "S16_YONGSIN_EXPRESS": "习惯用表达来释放满溢的力量。",
+      "N1_HWAGAE": "在独处的时间里获得充实的人。",
+      "N2_WEAK_DAY_MASTER": "习惯观察周围，配合着前进。",
+      "N3_FIRE_DEFICIENT": "安静而温暖的氛围会让你更自在。",
+      "N4_METAL_DEFICIENT": "比起硬碰硬，更习惯柔和地化解。",
+      "N5_WATER_DEFICIENT": "习惯慢慢观察，直到确定为止。",
+      "N6_JEONGGWAN": "遵守既定的顺序和规则行动。",
+      "N7_DAY_HE": "在亲近的人身边获得安稳。"
     },
     "sn": {
-      "SN_WEALTH_REAL": "You check what is useful and take the practical side.",
-      "SN_EARTH_GROUND": "You reach for what is real and certain right now.",
-      "SN_METAL_EDGE": "You weigh things and draw a clear line.",
-      "SN_DIRECT_RESOURCE": "You like learning one thing deeply and knowing it well.",
-      "SN_WATER_FLOW": "You sketch the big picture and where things are going.",
-      "SN_INDIRECT_RESOURCE": "You have a feel for patterns you cannot see."
+      "SN_WEALTH_REAL": "会衡量是否有用，注重实际利益。",
+      "SN_EARTH_GROUND": "先把眼前的现实和确定的东西放在首位。",
+      "SN_METAL_EDGE": "习惯权衡各方面，把界线划得清楚。",
+      "SN_DIRECT_RESOURCE": "喜欢把一件事深入学透，真正弄懂。",
+      "SN_WATER_FLOW": "先描绘大的全局和之后的走向。",
+      "SN_INDIRECT_RESOURCE": "有读懂看不见的趋势的直觉。"
     },
     "tf": {
-      "TF_GWANSUNG_COUNT": "You check the rules and principles first.",
-      "TF_JAESEONG_COUNT": "You are quick to weigh and go for what works.",
-      "TF_INSUNG_COUNT": "You look after hearts and relationships first.",
-      "TF_EATING_GT_HURTING": "You lean toward speaking gently and caring.",
-      "TF_EATING_GOD": "You read people's hearts and speak softly.",
-      "TF_YONGSIN_ROLE_F": "The way you spend your energy leans toward people.",
-      "TF_YONGSIN_ROLE_T": "The way you spend your energy leans toward principles.",
-      "TF_WOLJI_SUPPORT_F": "The season you were born in lends you support.",
-      "TF_WOLJI_SUPPORT_T": "The season you were born in keeps you in check."
+      "TF_GWANSUNG_COUNT": "习惯先考虑既定的规则和原则。",
+      "TF_JAESEONG_COUNT": "反应快，看重实际的利益。",
+      "TF_INSUNG_COUNT": "习惯先顾及人的心情和关系。",
+      "TF_EATING_GT_HURTING": "更接近温和说话、体贴他人的一面。",
+      "TF_EATING_GOD": "先体察对方的心情，说话温和。",
+      "TF_YONGSIN_ROLE_F": "目前使用力量的方式更接近人际关系这一边。",
+      "TF_YONGSIN_ROLE_T": "目前使用力量的方式更接近讲究原则这一边。",
+      "TF_WOLJI_SUPPORT_F": "出生月份的趋势属于帮助你的一边。",
+      "TF_WOLJI_SUPPORT_T": "出生月份的趋势属于让你自我约束的一边。"
     },
     "jp": {
-      "JP_SEASON_J": "The season you were born in leans toward planning.",
-      "JP_SEASON_P": "The season you were born in leans toward the moment."
+      "JP_SEASON_J": "出生季节的趋势更接近按计划行事。",
+      "JP_SEASON_P": "出生季节的趋势更接近随机应变。"
     }
   }
 }

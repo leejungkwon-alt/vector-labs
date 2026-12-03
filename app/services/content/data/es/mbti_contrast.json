@@ -1,96 +1,95 @@
 {
-  "_TODO_I18N": "en copy — translate before shipping (TODO-i18n)",
   "i18n_rule": "mbti_contrast",
-  "TITLE": "Saju × MBTI, side by side",
-  "MBTI_STYLE_NOTE": "Your own MBTI pick — not an official test result",
+  "TITLE": "Saju × MBTI, lado a lado",
+  "MBTI_STYLE_NOTE": "Este es el estilo MBTI que elegiste, no el resultado de un test oficial.",
   "AXIS_MODULES": {
     "outward": {
-      "label": "Reaching outward",
-      "body": "People give you energy, so this chart leans outward. Starting things and moving feels easier."
+      "label": "Hacia afuera",
+      "body": "Tu carta sugiere que recargas energía entre la gente y en movimiento. Empezar algo nuevo o salir al mundo exterior puede resultarte natural."
     },
     "inward": {
-      "label": "Gathering inward",
-      "body": "Sorting things out alone feels easier for this chart. You move once your mind settles."
+      "label": "Hacia adentro",
+      "body": "Tu carta sugiere que te sientes a gusto ordenando tus ideas en calma y a solas. Cuando tu mente se asienta, puedes avanzar con paso firme."
     },
     "balanced": {
-      "label": "Both sides at once",
-      "body": "Your chart is hard to call one side. Some days you step out, some days you pull back."
+      "label": "Ambos lados a la vez",
+      "body": "Tu carta es difícil de situar en un solo lado. Según el momento, puedes dar un paso al frente o retirarte a descansar."
     }
   },
   "LINK": {
     "match": {
-      "headline": "Your energy direction follows your inborn temperament",
-      "body": "Your own pick and your chart agree on the direction. That usually reads as a fairly steady way of showing up."
+      "headline": "Tu dirección de energía sigue tu temperamento innato",
+      "body": "Tu elección y tu carta coinciden en la dirección. Puede significar que tu forma de ser innata ha continuado sin esfuerzo."
     },
     "contrast": {
-      "headline": "Your energy direction may have shifted as you grew",
-      "body": "Your chart may point one way, but you may feel the other. Both can be true. Roles can shape how you show up."
+      "headline": "Tu dirección de energía puede haber cambiado con el tiempo",
+      "body": "Tu carta puede apuntar a un lado, pero quizá te sientas del otro. Ambas cosas pueden ser ciertas. Los roles pueden influir en cómo te muestras."
     },
     "balanced": {
-      "headline": "Your energy direction is hard to pin to one side",
-      "body": "Neither one points firmly one way. It may sit better as a range you move around than a fixed label."
+      "headline": "Tu dirección de energía es difícil de situar en un solo lado",
+      "body": "Ninguno apunta con claridad hacia un lado. Puede servirte verlo como un rango por el que te mueves, más que como una etiqueta fija."
     }
   },
   "LINK_VARIANTS": {
     "outward_E": {
-      "body": "Your inborn pull and your current style point the same way. Much of what you do likely comes naturally. When you feel energized, ride that flow."
+      "body": "Tu inclinación innata y tu estilo actual van en la misma dirección. Seguramente muchas cosas te salen de forma natural. Cuando necesites energía, déjate llevar por el ritmo de moverte entre la gente."
     },
     "outward_I": {
-      "body": "Your chart leans outward, yet you feel more inward now. Roles may have made a quieter style feel familiar. Both can be true. Sometimes raise your hand first for something you care about."
+      "body": "Tu carta tiende hacia fuera, aunque ahora te sientas más hacia dentro. Quizá tus responsabilidades hayan hecho más familiar un estilo cuidadoso. Ambas cosas pueden ser ciertas. De vez en cuando anímate a dar el primer paso en algo que te ilusione."
     },
     "inward_I": {
-      "body": "Your inborn pull and your current style look alike. You probably know that quiet time recharges you. Try not to put it off."
+      "body": "Tu inclinación natural y tu estilo actual se parecen mucho. Pasar tiempo a solas para ordenar tus ideas puede ser tu mejor forma de recargar energía; intenta no posponerlo ni en los días más ocupados."
     },
     "inward_E": {
-      "body": "Your chart leans toward quiet sorting-out, yet you move among people now. Your role may have shaped that. Both can be true. Set aside time to sort things out alone."
+      "body": "Tu carta se inclina por ordenar en calma, pero ahora te mueves mucho entre la gente. Tu rol pudo haberlo moldeado. Ambas cosas pueden ser ciertas. Reserva a propósito tiempo para ordenarte a solas."
     }
   },
   "DAY_STEM_OVERLAY": {
-    "甲": "There is a pull to grow straight upward.",
-    "乙": "There is a pull to bend without breaking.",
-    "丙": "There is a pull to shine and make things visible.",
-    "丁": "There is a pull to burn small but long.",
-    "戊": "There is a pull to stand firm and hold ground.",
-    "己": "There is a pull to tend and level things out.",
-    "庚": "There is a pull to cut through and clear a path.",
-    "辛": "There is a pull to refine until it is clear.",
-    "壬": "There is a pull to flow wide and hold a lot.",
-    "癸": "There is a pull to seep in and nourish quietly."
+    "甲": "Hay en ti un impulso por crecer hacia arriba, con rectitud.",
+    "乙": "Hay en ti un impulso por doblarte sin romperte.",
+    "丙": "Hay en ti un impulso por brillar y hacerlo todo visible.",
+    "丁": "Hay en ti un impulso por arder poco, pero por mucho tiempo.",
+    "戊": "Hay en ti un impulso por mantenerte firme y asentarte.",
+    "己": "Hay en ti un impulso por cuidar y dejar todo parejo.",
+    "庚": "Hay en ti un impulso por cortar lo que sobra y abrir camino.",
+    "辛": "Hay en ti un impulso por pulir hasta que todo quede claro.",
+    "壬": "Hay en ti un impulso por fluir con amplitud y abarcar mucho.",
+    "癸": "Hay en ti un impulso por filtrarte con suavidad y nutrir en silencio."
   },
   "SLOTS": {
     "layer": {
-      "title": "Outside and inside differ",
-      "body": "How you look to others and how you are alone don't have to match. Neither one needs to be declared the real you."
+      "title": "Por fuera y por dentro son capas distintas",
+      "body": "Cómo te muestras ante los demás y cómo eres a solas pueden ser cosas distintas. No tienes que elegir solo una; las dos forman parte de ti."
     },
     "environment": {
-      "title": "Shaped by role",
-      "body": "If a role long pushed your outside one way, that may not reflect your inside. Notice where you feel lighter after a change of scene."
+      "title": "Moldeado por tu rol",
+      "body": "Si llevas mucho tiempo adaptándote a un rol, tu forma de actuar puede diferir de lo que sientes por dentro. Fíjate en qué lado se siente más ligero cuando dejas ese rol por un rato."
     },
     "hidden": {
-      "title": "The hidden grain",
-      "body": "Watch which way you lean just before a decision. Feeling charged after people, or only settled alone, is a good clue."
+      "title": "Tu lado oculto",
+      "body": "Fíjate hacia dónde se inclina tu corazón justo antes de decidir. Sentirte con energía después de ver gente, o solo en calma a solas, puede ser una pista."
     },
     "complement": {
-      "title": "Practised on purpose",
-      "body": "Sometimes people train the opposite side by choice. Your outside becomes the way effort built, your inside the way you drift when relaxed."
+      "title": "Practicado a propósito",
+      "body": "A veces las personas entrenan a propósito el lado opuesto. Tu exterior puede ser una dirección construida con esfuerzo, y tu interior, a donde vuelves cuando te relajas."
     }
   },
-  "HOURLY_NOTICE": "Birth time was unknown, so the hour pillar was not used. Signals that need the hour have been left out.",
-  "DISCLAIMER": "A for-fun reflection. This is not an assessment, and there are no right or wrong answers.",
-  "COMPARE_INTRO": "We set the inborn temperament your Saju points to beside the shaped self in the MBTI you picked, across four simple measures. Environment, experience, and the roles we take on can shape people differently from how they started, so being different does not mean being wrong.",
+  "HOURLY_NOTICE": "No se conocía tu hora de nacimiento, así que no se usó el pilar de la hora. Dejamos fuera lo que la necesita y miramos el panorama general.",
+  "DISCLAIMER": "Es una comparación para disfrutar, no una prueba. No hay respuestas correctas ni incorrectas, así que léela con tranquilidad.",
+  "COMPARE_INTRO": "Pusimos lado a lado el temperamento innato que señala tu Saju y la versión de ti que has ido moldeando con el tiempo, reflejada en el MBTI que elegiste, en cuatro aspectos. El entorno, las experiencias y los roles pueden hacer que crezcamos de formas distintas; que se vean distintos no significa que algo esté mal.",
   "COMPARE_SUMMARY": {
-    "none": "Your inborn temperament and your shaped self look about the same. It can mean your surroundings fit who you already were, or that you have moved through life easily.",
-    "one": "Only one measure differs. Most of the time you stay close to your inborn side, and that one part may have been shaped along the way.",
-    "two": "Two measures differ. Your inborn side and your shaped self are about half and half. Environment or roles may have shifted some of it.",
-    "three_plus": "Three or more differ. School, work, family, and culture may have shaped you quite differently from how you started. This does not mean one side is the real you; both are you."
+    "none": "Tu temperamento innato y tu yo moldeado se parecen mucho. Puede significar que tu entorno encajó con quien ya eras, o que has vivido con naturalidad.",
+    "one": "Solo una medida difiere. La mayor parte del tiempo te mantienes cerca de tu lado innato, y esa parte pudo moldearse por el camino.",
+    "two": "Dos medidas difieren. Tu lado innato y tu yo moldeado están a partes iguales. El entorno o los roles pueden haber cambiado una parte.",
+    "three_plus": "Difieren tres o más. La escuela, el trabajo, la familia y la cultura pueden haberte moldeado de forma bastante distinta a como empezaste. No significa que un lado sea más cierto; los dos eres tú."
   },
-  "COMPARE_OPEN_NOTE": "Measures we did not compare: {axes}. Your inborn temperament is not clearly on one side there, so either way is a natural range.",
-  "COMPARE_COUNT": "Your inborn temperament shows clearly on {sure} measures. Of those, {match} line up with who you are now.",
-  "COMPARE_COUNT_NONE": "Your inborn temperament shows clearly on {sure} measures. None of those line up with who you are now.",
+  "COMPARE_OPEN_NOTE": "Medidas que no comparamos: {axes}. Tu temperamento innato no se inclina con claridad hacia un lado ahí, así que cualquiera de los dos es un rango natural.",
+  "COMPARE_COUNT": "Tu temperamento innato se ve con claridad en {sure} medidas. De ellas, {match} coinciden con quien eres ahora.",
+  "COMPARE_COUNT_NONE": "Tu temperamento innato se ve con claridad en {sure} medidas. Ninguna coincide con quien eres ahora.",
   "COMPARE_AXIS_NAMES": {
-    "ei": "Energy (E/I)",
-    "sn": "Taking in information (S/N)",
-    "tf": "Decision style (T/F)",
-    "jp": "Lifestyle (J/P)"
+    "ei": "Dirección de la energía (E/I)",
+    "sn": "Cómo percibes la información (S/N)",
+    "tf": "Cómo decides (T/F)",
+    "jp": "Estilo de vida (J/P)"
   }
 }
