@@ -445,15 +445,54 @@ def test_two_letter_lines_use_new_wording():
 
 
 def test_two_letter_lines_use_new_wording_en():
+    """EN 두 글자 축 문구는 단일 글자 문구와 구분되고, 'equally/even'·'no clear' 톤을 쓰며 'real you'로 단정하지 않는다."""
     lines = _pack("en")["AXIS_LINES"]
-    assert lines["ei"]["EI"] == "Reaching outward and gathering inward feel about even."
-    assert lines["sn"]["SN"] == (
-        "The facts in front of you and picturing what comes next feel about even."
-    )
-    assert lines["tf"]["TF"] == "Weighing principles and caring for hearts feel about even."
-    assert lines["jp"]["JP"] == (
-        "There is no clear signal for planning versus going with the moment."
-    )
+
+    two_letter_keys = {
+        "ei": "EI",
+        "sn": "SN",
+        "tf": "TF",
+        "jp": "JP",
+    }
+    single_letter_keys = {
+        "ei": ("E", "I"),
+        "sn": ("S", "N"),
+        "tf": ("T", "F"),
+        "jp": ("J", "P"),
+    }
+
+    # 1) 두 글자 키가 모두 존재하고 비어 있지 않은 문자열이다.
+    for axis, key in two_letter_keys.items():
+        value = (lines.get(axis) or {}).get(key)
+        assert isinstance(value, str) and value.strip(), f"{axis}.{key} 가 없거나 비어 있음"
+
+    # 2) 두 글자 문장이 그 축의 단일 글자 문장들과 다르다.
+    for axis, key in two_letter_keys.items():
+        two_letter_text = lines[axis][key]
+        for single_key in single_letter_keys[axis]:
+            single_text = lines[axis].get(single_key)
+            assert isinstance(single_text, str) and single_text.strip(), (
+                f"{axis}.{single_key} 가 없거나 비어 있음"
+            )
+            assert two_letter_text != single_text, (
+                f"{axis}.{key} 문구가 {axis}.{single_key} 와 같음: {two_letter_text}"
+            )
+
+    # 3) 두 글자 문구의 톤: 'equally' 또는 'even' 이거나 'no clear' 표현(대소문자 무시)
+    for axis, key in two_letter_keys.items():
+        lowered = lines[axis][key].lower()
+        assert (
+            "equally" in lowered or "even" in lowered or "no clear" in lowered
+        ), f"{axis}.{key} 에 'equally'/'even'/'no clear' 가 없음: {lines[axis][key]}"
+
+    # 4) 네 문장 모두 'real you' 로 단정하지 않는다(대소문자 무시).
+    for axis, key in two_letter_keys.items():
+        lowered = lines[axis][key].lower()
+        assert "real you" not in lowered, (
+            f"{axis}.{key} 에 'real you' 가 들어 있음: {lines[axis][key]}"
+        )
+
+
 
 
 @pytest.mark.parametrize("lang", ["ja", "zh_cn", "es"])

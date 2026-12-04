@@ -8,78 +8,78 @@
   "HEADLINE_NOTE": "(a for-fun read)",
   "DISCLAIMER": "This is a lighthearted read, not a test. There are no right or wrong answers, so take it as a gentle clue to understanding yourself.",
   "AXIS_TITLES": {
-    "ei": "How you face the world",
-    "sn": "How you take things in",
-    "tf": "How you decide",
+    "ei": "Where your energy comes from",
+    "sn": "How you take in the world",
+    "tf": "What guides your choices",
     "jp": "How you get things done"
   },
   "AXIS_LINES": {
     "ei": {
-      "E": "Your Saju leans toward reaching outward.",
-      "I": "Your Saju leans toward gathering inward.",
-      "EI": "Reaching outward and gathering inward feel about even."
+      "E": "You may lean toward gaining energy when you're out and about with people.",
+      "I": "You may lean toward gaining energy from resting quietly alone.",
+      "EI": "You may gain energy about equally among people and on your own."
     },
     "sn": {
-      "S": "Your Saju leans toward the facts in front of you.",
-      "N": "Your Saju leans toward picturing what comes next.",
-      "SN": "The facts in front of you and picturing what comes next feel about even."
+      "S": "You may lean toward looking at the facts in front of you first.",
+      "N": "You may lean toward imagining what comes next first.",
+      "SN": "You may look at both the facts and what lies ahead about equally."
     },
     "tf": {
-      "T": "Your Saju leans toward weighing principles.",
-      "F": "Your Saju leans toward the heart.",
-      "TF": "Weighing principles and caring for hearts feel about even."
+      "T": "You may lean toward weighing principles and reasons first when deciding.",
+      "F": "You may lean toward considering people's feelings first when deciding.",
+      "TF": "You may weigh both principles and feelings about equally."
     },
     "jp": {
-      "J": "Your Saju leans toward planning.",
-      "P": "Your Saju leans toward going with the moment.",
-      "JP": "There is no clear signal for planning versus going with the moment."
+      "J": "You may lean toward planning things out ahead of time.",
+      "P": "You may lean toward adapting to each situation as it comes.",
+      "JP": "There is no clear sign of leaning toward planning or toward going with the flow."
     }
   },
   "EVIDENCE": {
     "ei": {
-      "S1_STRONG_DAY_MASTER": "You have plenty of inner fuel, so you tend to move first.",
-      "S2_YEOKMA": "There is a pull to keep moving to new places.",
-      "S3_DAY_CHONG": "You pick change over staying put.",
-      "S4_HAS_CHONG": "A restless spot makes you work things out by moving.",
-      "S6_GWEGANG": "You step forward when others hold back.",
-      "S7_YANGIN": "You push hard and do not back off easily.",
-      "S8_SANGGWAN": "You question fixed rules and want to try your own way.",
-      "S9_PYEONGWAN": "You meet obstacles head-on and push through.",
-      "S12_CHALLENGER": "You find energy in a crunch.",
-      "S13_FIRE_DOMINANT": "You carry heat inside and let it show.",
-      "S14_WOOD_DOMINANT": "A strong push to grow opens new paths for you.",
-      "S15_EARTH_DEFICIENT": "With less steady ground, you keep moving.",
-      "S16_YONGSIN_EXPRESS": "You let extra energy out by expressing it.",
-      "N1_HWAGAE": "Time alone is what fills you up.",
-      "N2_WEAK_DAY_MASTER": "You read the room and adjust as you go.",
-      "N3_FIRE_DEFICIENT": "Quiet and warm suits you better.",
-      "N4_METAL_DEFICIENT": "You smooth things over rather than clash.",
-      "N5_WATER_DEFICIENT": "You wait and check until things feel sure.",
-      "N6_JEONGGWAN": "You follow the order and the rules as you move.",
-      "N7_DAY_HE": "You settle down near the people close to you."
+      "S1_STRONG_DAY_MASTER": "You have plenty of inner strength to lean on. So you may be the one who moves first.",
+      "S2_YEOKMA": "There is a pull toward moving on to new places. You tend not to stay in one spot for long.",
+      "S3_DAY_CHONG": "You tend to choose change over staying put. New changes may suit you better than a familiar spot.",
+      "S4_HAS_CHONG": "When things shake you, you tend to work it out outwardly rather than keep it inside. You may do it by moving or expressing yourself.",
+      "S6_GWEGANG": "You have the strength to step up when everyone else hesitates. When it's needed, you can step forward first.",
+      "S7_YANGIN": "You have a strong drive to push forward. Once you decide, you may not back down easily.",
+      "S8_SANGGWAN": "You like to double-check whether the set way really fits. Then you tend to try it your own way.",
+      "S9_PYEONGWAN": "You don't avoid hard things; you face them head-on. You tend to push through by meeting them directly.",
+      "S12_CHALLENGER": "You tend to find more energy when things get tough. You may move more when it's urgent than when it's relaxed.",
+      "S13_FIRE_DOMINANT": "You carry a lot of fiery warmth inside. So you tend to let it show.",
+      "S14_WOOD_DOMINANT": "Your drive to push ahead is strong. So you tend to open up new paths well.",
+      "S15_EARTH_DEFICIENT": "There is less that holds your mind in one place. So you find yourself moving around often.",
+      "S16_YONGSIN_EXPRESS": "You have energy that spills over. You tend to let it out through words or actions.",
+      "N1_HWAGAE": "Your heart fills up in time spent alone. You recover your strength by resting quietly.",
+      "N2_WEAK_DAY_MASTER": "You tend to read the atmosphere and the people around you. You move by adjusting to them.",
+      "N3_FIRE_DEFICIENT": "A quiet, warm place tends to feel better than a noisy one. You may relax more in a calm atmosphere.",
+      "N4_METAL_DEFICIENT": "You tend to smooth things over rather than clash. You work things out gently instead of confronting sharply.",
+      "N5_WATER_DEFICIENT": "You tend to take your time looking until things feel certain. You don't rush; you check first, then move.",
+      "N6_JEONGGWAN": "You move by following set order and rules. You tend to follow things step by step, calmly.",
+      "N7_DAY_HE": "You find steadiness near people you're close to. Having someone who understands you feels reassuring."
     },
     "sn": {
-      "SN_WEALTH_REAL": "You check what is useful and take the practical side.",
-      "SN_EARTH_GROUND": "You reach for what is real and certain right now.",
-      "SN_METAL_EDGE": "You weigh things and draw a clear line.",
-      "SN_DIRECT_RESOURCE": "You like learning one thing deeply and knowing it well.",
-      "SN_WATER_FLOW": "You sketch the big picture and where things are going.",
-      "SN_INDIRECT_RESOURCE": "You have a feel for patterns you cannot see."
+      "SN_WEALTH_REAL": "You first check whether something is useful. Then you tend to look after what's practical.",
+      "SN_EARTH_GROUND": "You take care of what's real and certain in front of you first. You tend to check what you can see before anything else.",
+      "SN_METAL_EDGE": "You tend to weigh things up and draw a clear line. You separate what fits from what doesn't.",
+      "SN_DIRECT_RESOURCE": "You like learning one thing deeply and really knowing it. You tend to understand deeply rather than skim.",
+      "SN_WATER_FLOW": "You sketch the big picture before the small details. You first imagine how things will flow ahead.",
+      "SN_INDIRECT_RESOURCE": "You have an intuition for reading what can't be seen. You can pick up on moods no one has put into words."
     },
     "tf": {
-      "TF_GWANSUNG_COUNT": "You check the rules and principles first.",
-      "TF_JAESEONG_COUNT": "You are quick to weigh and go for what works.",
-      "TF_INSUNG_COUNT": "You look after hearts and relationships first.",
-      "TF_EATING_GT_HURTING": "You lean toward speaking gently and caring.",
-      "TF_EATING_GOD": "You read people's hearts and speak softly.",
-      "TF_YONGSIN_ROLE_F": "The way you spend your energy leans toward people.",
-      "TF_YONGSIN_ROLE_T": "The way you spend your energy leans toward principles.",
-      "TF_WOLJI_SUPPORT_F": "The season you were born in lends you support.",
-      "TF_WOLJI_SUPPORT_T": "The season you were born in keeps you in check."
+      "TF_GWANSUNG_COUNT": "You tend to check set rules and principles first. You value standards that everyone should follow.",
+      "TF_JAESEONG_COUNT": "You tend to be quick with figures and weigh practical gain. You quickly see which side benefits more.",
+      "TF_INSUNG_COUNT": "You tend to look after people's hearts and relationships first. You may think about how someone feels before the task itself.",
+      "TF_EATING_GT_HURTING": "You speak gently so others aren't hurt. You lean toward saying things with care.",
+      "TF_EATING_GOD": "You look at how people feel first. Then you tend to speak to them softly.",
+      "TF_YONGSIN_ROLE_F": "The way you spend your energy right now leans toward relationships. You put energy into sharing hearts with people.",
+      "TF_YONGSIN_ROLE_T": "The way you spend your energy right now leans toward principles. You put your effort into setting standards and sorting things out.",
+      "TF_WOLJI_SUPPORT_F": "The flow of the month you were born in leans toward supporting you. It may act as a force that steadies your heart.",
+      "TF_WOLJI_SUPPORT_T": "The flow of the month you were born in leans toward keeping you steady. It may be a force that helps you hold to your own standards."
     },
     "jp": {
-      "JP_SEASON_J": "The season you were born in leans toward planning.",
-      "JP_SEASON_P": "The season you were born in leans toward the moment."
+      "JP_SEASON_J": "The flow of the season you were born in leans toward planning. Preparing step by step may suit you.",
+      "JP_SEASON_P": "The flow of the season you were born in leans toward going with the moment. Adjusting as you go may suit you."
     }
   }
 }

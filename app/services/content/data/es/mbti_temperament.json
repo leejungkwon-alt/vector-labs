@@ -8,78 +8,78 @@
   "HEADLINE_NOTE": "(una lectura para disfrutar)",
   "DISCLAIMER": "Es una lectura para disfrutar, no una prueba. No hay respuestas correctas ni incorrectas; tómala como una pequeña pista para conocerte mejor.",
   "AXIS_TITLES": {
-    "ei": "Hacia fuera o hacia dentro",
-    "sn": "Cómo ves las cosas",
-    "tf": "Cuando decides",
+    "ei": "De dónde sacas energía",
+    "sn": "Cómo percibes el mundo",
+    "tf": "Qué guía tus decisiones",
     "jp": "Cómo llevas las cosas"
   },
   "AXIS_LINES": {
     "ei": {
-      "E": "Tu Saju se acerca más a abrirse hacia fuera.",
-      "I": "Tu Saju se acerca más a recogerse hacia dentro.",
-      "EI": "Abrirse hacia fuera y recogerse hacia dentro están más o menos parejos."
+      "E": "Podrías acercarte más a sentir energía cuando te mueves entre la gente.",
+      "I": "Podrías acercarte más a sentir energía cuando descansas a solas y en calma.",
+      "EI": "Podrías sentir energía por igual entre la gente y a solas."
     },
     "sn": {
-      "S": "Tu Saju se acerca más a los hechos que tienes delante.",
-      "N": "Tu Saju se acerca más a imaginar lo que viene.",
-      "SN": "Los hechos que tienes delante y imaginar lo que viene están parejos."
+      "S": "Podrías acercarte más a mirar primero los hechos que tienes delante.",
+      "N": "Podrías acercarte más a imaginar primero lo que viene.",
+      "SN": "Podrías mirar por igual los hechos y lo que está por venir."
     },
     "tf": {
-      "T": "Tu Saju se acerca más a pesar los principios.",
-      "F": "Tu Saju se acerca más al corazón.",
-      "TF": "Pesar los principios y cuidar el corazón están parejos."
+      "T": "Al decidir, podrías acercarte más a pesar primero los principios y las razones.",
+      "F": "Al decidir, podrías acercarte más a cuidar primero los sentimientos de las personas.",
+      "TF": "Podrías sopesar por igual los principios y los sentimientos."
     },
     "jp": {
-      "J": "Tu Saju se acerca más a planificar.",
-      "P": "Tu Saju se acerca más a ir con el momento.",
-      "JP": "No hay una señal clara entre planificar o ir con el momento."
+      "J": "Podrías acercarte más a planificar con antelación.",
+      "P": "Podrías acercarte más a adaptarte a cada situación según llega.",
+      "JP": "No se ve una señal clara hacia planificar o hacia ir con el momento."
     }
   },
   "EVIDENCE": {
     "ei": {
-      "S1_STRONG_DAY_MASTER": "Tienes mucha fuerza propia y sueles moverte primero.",
-      "S2_YEOKMA": "Hay un impulso a moverte hacia lugares nuevos.",
-      "S3_DAY_CHONG": "Prefieres el cambio antes que quedarte en el mismo lugar.",
-      "S4_HAS_CHONG": "Hay un punto inquieto que sueles liberar hacia fuera.",
-      "S6_GWEGANG": "Tienes fuerza para dar un paso al frente cuando otros dudan.",
-      "S7_YANGIN": "Tienes mucho empuje y no retrocedes con facilidad.",
-      "S8_SANGGWAN": "Cuestionas lo establecido y quieres probar algo nuevo.",
-      "S9_PYEONGWAN": "Sueles afrontar los obstáculos de frente y superarlos.",
-      "S12_CHALLENGER": "En los momentos difíciles te salen más fuerzas.",
-      "S13_FIRE_DOMINANT": "Tienes mucho calor por dentro y lo dejas ver.",
-      "S14_WOOD_DOMINANT": "Tu impulso de crecer es fuerte y abres caminos nuevos.",
-      "S15_EARTH_DEFICIENT": "Tienes poca base que te asiente, así que te mueves mucho.",
-      "S16_YONGSIN_EXPRESS": "Sueles liberar tu energía de sobra a través de la expresión.",
-      "N1_HWAGAE": "Eres alguien que se recarga con tiempo a solas.",
-      "N2_WEAK_DAY_MASTER": "Sueles fijarte en tu entorno y adaptarte.",
-      "N3_FIRE_DEFICIENT": "Te sientes mejor en un ambiente tranquilo y cálido.",
-      "N4_METAL_DEFICIENT": "Prefieres suavizar las cosas antes que chocar.",
-      "N5_WATER_DEFICIENT": "Sueles observar con calma hasta que las cosas estén claras.",
-      "N6_JEONGGWAN": "Te mueves respetando el orden y las reglas.",
-      "N7_DAY_HE": "Encuentras calma cerca de las personas cercanas a ti."
+      "S1_STRONG_DAY_MASTER": "Tienes mucha fuerza interior en la que apoyarte. Por eso podrías ser quien se mueve primero.",
+      "S2_YEOKMA": "Hay un impulso a ir a lugares nuevos. Tiendes a no quedarte mucho tiempo en un mismo sitio.",
+      "S3_DAY_CHONG": "Tiendes a elegir el cambio antes que quedarte en el mismo lugar. Los cambios nuevos pueden irte mejor que un sitio conocido.",
+      "S4_HAS_CHONG": "Cuando algo te inquieta, tiendes a soltarlo hacia fuera en vez de guardarlo. Puedes hacerlo moviéndote o expresándote.",
+      "S6_GWEGANG": "Tienes fuerza para dar un paso al frente cuando todos dudan. Cuando hace falta, puedes ser quien da el primer paso.",
+      "S7_YANGIN": "Tienes mucho empuje. Una vez que decides, puede que no retrocedas con facilidad.",
+      "S8_SANGGWAN": "Te gusta comprobar de nuevo si la forma establecida realmente encaja. Luego tiendes a probar a tu manera.",
+      "S9_PYEONGWAN": "No evitas las cosas difíciles; las afrontas de frente. Tiendes a superarlas enfrentándolas.",
+      "S12_CHALLENGER": "Tiendes a sentir más fuerza cuando las cosas se ponen difíciles. Puede que te muevas más cuando hay prisa que cuando todo está tranquilo.",
+      "S13_FIRE_DOMINANT": "Llevas mucho calor ardiente por dentro. Por eso tiendes a dejarlo ver.",
+      "S14_WOOD_DOMINANT": "Tu impulso por avanzar es fuerte. Por eso sueles abrir caminos nuevos con facilidad.",
+      "S15_EARTH_DEFICIENT": "Hay menos cosas que sujeten tu mente a un solo lugar. Por eso te encuentras moviéndote a menudo.",
+      "S16_YONGSIN_EXPRESS": "Tienes una energía que rebosa. Tiendes a soltarla con palabras o acciones.",
+      "N1_HWAGAE": "Tu ánimo se recarga con el tiempo a solas. Recuperas fuerzas descansando en calma.",
+      "N2_WEAK_DAY_MASTER": "Tiendes a observar el ambiente y a las personas. Te mueves adaptándote a ellas.",
+      "N3_FIRE_DEFICIENT": "Un lugar tranquilo y cálido suele sentarte mejor que uno ruidoso. Puede que te relajes más en un ambiente sereno.",
+      "N4_METAL_DEFICIENT": "Tiendes a suavizar las cosas antes que chocar. Resuelves con delicadeza en lugar de enfrentarte con dureza.",
+      "N5_WATER_DEFICIENT": "Tiendes a observar con calma hasta que todo esté claro. No te apresuras; primero te informas y luego actúas.",
+      "N6_JEONGGWAN": "Te mueves respetando el orden y las reglas establecidas. Tiendes a seguir los pasos con calma.",
+      "N7_DAY_HE": "Encuentras estabilidad cerca de las personas cercanas a ti. Tener a alguien con quien conectas te da seguridad."
     },
     "sn": {
-      "SN_WEALTH_REAL": "Piensas si algo sirve y cuidas lo práctico.",
-      "SN_EARTH_GROUND": "Das prioridad a lo real y seguro que tienes delante.",
-      "SN_METAL_EDGE": "Sueles sopesar las cosas y trazar límites claros.",
-      "SN_DIRECT_RESOURCE": "Te gusta aprender algo a fondo y entenderlo bien.",
-      "SN_WATER_FLOW": "Primero imaginas el panorama general y lo que viene.",
-      "SN_INDIRECT_RESOURCE": "Tienes intuición para captar lo que no se ve."
+      "SN_WEALTH_REAL": "Primero te fijas en si algo sirve. Luego tiendes a cuidar lo práctico.",
+      "SN_EARTH_GROUND": "Primero atiendes lo real y seguro que tienes delante. Tiendes a comprobar antes lo que puedes ver.",
+      "SN_METAL_EDGE": "Tiendes a sopesar las cosas y a trazar una línea clara. Separas lo que encaja de lo que no.",
+      "SN_DIRECT_RESOURCE": "Te gusta aprender algo a fondo y conocerlo bien. Tiendes a entender en profundidad en lugar de quedarte en la superficie.",
+      "SN_WATER_FLOW": "Primero dibujas el panorama general antes que los detalles. Imaginas antes cómo irán las cosas.",
+      "SN_INDIRECT_RESOURCE": "Tienes intuición para captar lo que no se ve. Puedes notar el ambiente que nadie ha dicho en voz alta."
     },
     "tf": {
-      "TF_GWANSUNG_COUNT": "Sueles pensar primero en las reglas y los principios.",
-      "TF_JAESEONG_COUNT": "Calculas rápido y valoras lo práctico.",
-      "TF_INSUNG_COUNT": "Sueles cuidar primero los sentimientos y las relaciones.",
-      "TF_EATING_GT_HURTING": "Te acercas más a hablar con suavidad y cuidar a los demás.",
-      "TF_EATING_GOD": "Piensas primero en cómo se siente la otra persona y hablas con suavidad.",
-      "TF_YONGSIN_ROLE_F": "Ahora mismo tu forma de usar la energía se acerca a las relaciones.",
-      "TF_YONGSIN_ROLE_T": "Ahora mismo tu forma de usar la energía se acerca a los principios.",
-      "TF_WOLJI_SUPPORT_F": "El flujo del mes en que naciste te ayuda.",
-      "TF_WOLJI_SUPPORT_T": "El flujo del mes en que naciste te ayuda a mantenerte con firmeza."
+      "TF_GWANSUNG_COUNT": "Sueles revisar primero las reglas y los principios establecidos. Valoras los criterios que todos deberían respetar.",
+      "TF_JAESEONG_COUNT": "Tiendes a calcular rápido y a valorar lo práctico. Ves enseguida qué lado conviene más.",
+      "TF_INSUNG_COUNT": "Tiendes a cuidar primero los sentimientos y las relaciones. Puede que pienses antes en cómo se siente alguien que en la tarea.",
+      "TF_EATING_GT_HURTING": "Hablas con suavidad para no herir a nadie. Te acercas más a decir las cosas con cuidado.",
+      "TF_EATING_GOD": "Primero te fijas en cómo se sienten las personas. Luego tiendes a hablarles con suavidad.",
+      "TF_YONGSIN_ROLE_F": "Ahora mismo, tu forma de usar la energía se acerca a las relaciones. Pones energía en compartir lo que sientes con otras personas.",
+      "TF_YONGSIN_ROLE_T": "Ahora mismo, tu forma de usar la energía se acerca a los principios. Pones esfuerzo en fijar criterios y poner orden.",
+      "TF_WOLJI_SUPPORT_F": "El flujo del mes en que naciste está de tu lado. Puede ser una fuerza que te sostiene con tranquilidad.",
+      "TF_WOLJI_SUPPORT_T": "El flujo del mes en que naciste tiende a mantenerte firme. Puede ser una fuerza que te ayuda a respetar tus propios criterios."
     },
     "jp": {
-      "JP_SEASON_J": "El flujo de la estación en que naciste se acerca a planificar.",
-      "JP_SEASON_P": "El flujo de la estación en que naciste se acerca a ir con el momento."
+      "JP_SEASON_J": "El flujo de la estación en que naciste se acerca a planificar. Prepararte paso a paso puede irte bien.",
+      "JP_SEASON_P": "El flujo de la estación en que naciste se acerca a ir con el momento. Adaptarte sobre la marcha puede irte bien."
     }
   }
 }
