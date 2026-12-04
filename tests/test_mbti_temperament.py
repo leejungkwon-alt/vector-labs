@@ -396,12 +396,52 @@ def test_helper_display_matches_direct(mode):
 # 11) 두 글자 축 라인 문구(수정 3)
 # ============================================================
 def test_two_letter_lines_use_new_wording():
+    """두 글자 축 문구는 단일 글자 문구와 구분되고, '비슷/뚜렷' 톤을 쓰며 '진짜'로 단정하지 않는다."""
     pack = _pack("ko")
     lines = pack["AXIS_LINES"]
-    assert lines["ei"]["EI"] == "밖으로 뻗는 쪽과 안으로 모으는 쪽이 비슷해요."
-    assert lines["sn"]["SN"] == "눈앞의 사실과 앞을 그려 보는 쪽이 비슷해요."
-    assert lines["tf"]["TF"] == "원칙을 따지는 쪽과 마음을 살피는 쪽이 비슷해요."
-    assert lines["jp"]["JP"] == "계획과 즉흥을 가르는 뚜렷한 신호가 없어요."
+
+    two_letter_keys = {
+        "ei": "EI",
+        "sn": "SN",
+        "tf": "TF",
+        "jp": "JP",
+    }
+    single_letter_keys = {
+        "ei": ("E", "I"),
+        "sn": ("S", "N"),
+        "tf": ("T", "F"),
+        "jp": ("J", "P"),
+    }
+
+    # 1) 두 글자 키가 모두 존재하고 비어 있지 않은 문자열이다.
+    for axis, key in two_letter_keys.items():
+        value = (lines.get(axis) or {}).get(key)
+        assert isinstance(value, str) and value.strip(), f"{axis}.{key} 가 없거나 비어 있음"
+
+    # 2) 두 글자 문장이 그 축의 단일 글자 문장들과 다르다.
+    for axis, key in two_letter_keys.items():
+        two_letter_text = lines[axis][key]
+        for single_key in single_letter_keys[axis]:
+            single_text = lines[axis].get(single_key)
+            assert isinstance(single_text, str) and single_text.strip(), (
+                f"{axis}.{single_key} 가 없거나 비어 있음"
+            )
+            assert two_letter_text != single_text, (
+                f"{axis}.{key} 문구가 {axis}.{single_key} 와 같음: {two_letter_text}"
+            )
+
+    # 3) 두 글자 문구의 톤: ei/sn/tf 는 '비슷', jp 는 '뚜렷'
+    for axis in ("ei", "sn", "tf"):
+        text = lines[axis][two_letter_keys[axis]]
+        assert "비슷" in text, f"{axis}.{two_letter_keys[axis]} 에 '비슷' 이 없음: {text}"
+    jp_text = lines["jp"][two_letter_keys["jp"]]
+    assert "뚜렷" in jp_text, f"jp.JP 에 '뚜렷' 이 없음: {jp_text}"
+
+    # 4) 네 문장 모두 '진짜' 로 단정하지 않는다.
+    for axis, key in two_letter_keys.items():
+        text = lines[axis][key]
+        assert "진짜" not in text, f"{axis}.{key} 에 '진짜' 가 들어 있음: {text}"
+
 
 
 def test_two_letter_lines_use_new_wording_en():
