@@ -257,11 +257,34 @@ def _parse_time(value: str | None):
         return None
 
 
+def _require_play_binding() -> bool:
+    """
+    엄격 모드 스위치. SAJU_REQUIRE_PLAY_BINDING=1 일 때만 True.
+    (기본값 off = 기존 동작: 바인딩 값이 없으면 경고만 남기고 지급을 허용한다.)
+
+    켜기 전에 반드시 **바인딩을 보내는 앱 버전이 스토어에 충분히 퍼졌는지** 확인해야 한다.
+    구버전 앱 사용자는 값이 없으므로 403 으로 결제가 전부 실패한다.
+    """
+    return os.environ.get("SAJU_REQUIRE_PLAY_BINDING", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
+
 def _check_binding(user_id: str, obfuscated: str | None) -> None:
     # If the app set obfuscatedAccountId on purchase, only that account may claim it.
     if obfuscated and obfuscated != user_id:
         raise HTTPException(status_code=403, detail="Purchase belongs to another account.")
     if not obfuscated:
+        # 구매에 계정 바인딩이 없으면, 토큰을 아는 누구나 지급받을 수 있다.
+        # 기본은 경고 후 통과(구버전 앱 호환), SAJU_REQUIRE_PLAY_BINDING=1 이면 거부(fail-closed).
+        if _require_play_binding():
+            raise HTTPException(
+                status_code=403,
+                detail="Purchase is not bound to an account. Please update the app.",
+            )
         logger.warning("Google purchase has no obfuscated account id (user=%s)", user_id)
 
 

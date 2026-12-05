@@ -36,6 +36,29 @@ const priceFromStore = (product: any): string | null => {
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+// 💡 Play 결제 계정 바인딩: 구매 요청에 obfuscatedAccountId(우리 서버의 user id)를 넣어두면
+//    구매 토큰이 유출돼도 **그 계정으로만** 지급된다(서버 billing._check_binding 이 대조).
+//    - 값은 user uuid 만 쓴다. 이메일/전화번호 등 개인정보는 절대 넣지 않는다.
+//    - Google Play Billing 제약: obfuscatedAccountId 는 **64자 이하**, 구매 후 변경 불가.
+//    - 익명 계정은 기존과 동일하게 구매 진입 자체가 막히므로(로그인 유도) 여기서도 null.
+const PLAY_BINDING_MAX_LEN = 64;
+// 서버는 `uuid.uuid4().hex`(하이픈 없는 32자 소문자 hex)로 user id 를 만든다
+// (app/auth/repository.py:181). 표준 하이픈 표기(uuid.uuid4())도 함께 허용한다.
+// 이 형식만 통과시켜 이메일/닉네임 같은 개인정보가 실수로 실리는 것을 막는다.
+const USER_ID_RE = /^(?:[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+/**
+ * Play 구매 요청에 실을 obfuscatedAccountId 값을 만든다.
+ * 반환: 유효한 user id 문자열, 또는 바인딩할 수 없으면 null.
+ * (null 이면 필드를 아예 넣지 않아 기존 동작 그대로 = 서버는 경고 후 통과)
+ */
+export function playAccountBindingId(user: any): string | null {
+  if (!user || user.is_anonymous) return null;
+  const id = typeof user.id === "string" ? user.id.trim() : "";
+  if (!id || id.length > PLAY_BINDING_MAX_LEN) return null;
+  return USER_ID_RE.test(id) ? id : null;
+}
+
 // 💡 결제 창(PaymentModal)은 홈/설정 등 여러 화면에 각각 마운트되어 있어서, 구글 결제 결과 리스너가 화면 수만큼 동시에 등록된다.
 //    같은 구매를 화면마다 따로 처리하면 한 쪽은 성공, 다른 쪽은 이미 소비된 구매의 finishTransaction 실패("결제 실패")가 뜬다.
 //    그래서 처리 기록과 "지금 열려 있는 결제 창 수"는 컴포넌트가 아니라 모듈 전체에서 공유한다.
@@ -60,6 +83,25 @@ async function verifyWithRetry(payload: { sku: string; purchaseToken: string; pr
     }
   }
   throw lastErr;
+}
+
+/**
+ * Android 구매 요청 객체를 만든다.
+ * bindingId 가 유효하면 google 요청에 obfuscatedAccountId 를 **추가**하고,
+ * 없으면 필드를 넣지 않는다(서버 기본 동작 = 경고 후 통과 유지).
+ */
+export function buildAndroidPurchaseRequest(
+  kind: PayKind,
+  sku: string,
+  offerToken?: string | null,
+  bindingId?: string | null,
+): { request: { google: Record<string, any> }; type: "in-app" | "subs" } {
+  const google: Record<string, any> =
+    kind === "onetime"
+      ? { skus: [sku] }
+      : { skus: [sku], subscriptionOffers: [{ sku, offerToken }] };
+  if (bindingId) google.obfuscatedAccountId = bindingId;
+  return { request: { google }, type: kind === "onetime" ? "in-app" : "subs" };
 }
 
 interface Props {
@@ -218,6 +260,22 @@ export function PaymentModal({ visible, onClose, onRequireLogin }: Props) {
         const sku = isOnetime ? SKU_ONETIME : SKU_SUBS;
         const type = isOnetime ? "in-app" : "subs";
 
+        // 🔒 계정 바인딩: 익명 계정은 기존과 동일하게 구매 진입을 막는다(로그인 유도).
+        //    로그인 사용자인데 uuid 가 없으면 잘못된 바인딩을 보내느니 구매를 중단한다.
+        const currentUser = useAuthStore.getState().user;
+        if (!currentUser || currentUser.is_anonymous) {
+          setLoading(null);
+          if (onRequireLogin) onRequireLogin();
+          else Alert.alert(t("common.notice"), t("payment.loginRequired"));
+          return;
+        }
+        const bindingId = playAccountBindingId(currentUser);
+        if (!bindingId) {
+          setLoading(null);
+          Alert.alert(t("payment.failTitle"), t("payment.bindIdError"));
+          return;
+        }
+
         try {
           const fetched: any = await IAP.fetchProducts({ skus: [sku], type });
           const products: any[] = Array.isArray(fetched) ? fetched : [];
@@ -227,10 +285,7 @@ export function PaymentModal({ visible, onClose, onRequireLogin }: Props) {
           }
 
           if (isOnetime) {
-            await IAP.requestPurchase({
-              request: { google: { skus: [sku] } },
-              type: "in-app",
-            });
+            await IAP.requestPurchase(buildAndroidPurchaseRequest("onetime", sku, null, bindingId));
           } else {
             const offer = product.subscriptionOffers?.[0];
             const offerToken =
@@ -240,10 +295,7 @@ export function PaymentModal({ visible, onClose, onRequireLogin }: Props) {
             if (!offerToken) {
               throw new Error(t("payment.offerNotFoundError"));
             }
-            await IAP.requestPurchase({
-              request: { google: { skus: [sku], subscriptionOffers: [{ sku, offerToken }] } },
-              type: "subs",
-            });
+            await IAP.requestPurchase(buildAndroidPurchaseRequest("subs", sku, offerToken, bindingId));
           }
           keepLoading = true;
         } catch (err: any) {

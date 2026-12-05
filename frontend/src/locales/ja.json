@@ -269,6 +269,8 @@
     "iapSuccessStaging": "決済が完了しました！（サーバー検証の連携待ち）",
     "productFetchError": "商品情報を取得できませんでした。Play Console の設定を確認してください。",
     "offerNotFoundError": "購読オファーが見つかりませんでした。",
+    "loginRequired": "購入するには先にログインしてください。",
+    "bindIdError": "アカウント情報を確認できないため決済を進められません。ログアウトして再度ログインしてください。",
     "termsTelegram": "Telegram Stars による安全な決済",
     "termsGoogle": "Google Play による安全な決済",
     "termsWeb": "安全なウェブ決済システム",

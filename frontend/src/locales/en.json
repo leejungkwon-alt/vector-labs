@@ -269,6 +269,8 @@
     "iapSuccessStaging": "Payment successful! (Staging: Verification pending)",
     "productFetchError": "Failed to fetch product info. Please check Play Console settings.",
     "offerNotFoundError": "Subscription offer not found.",
+    "loginRequired": "Please sign in before making a purchase.",
+    "bindIdError": "We couldn't verify your account, so the purchase can't proceed. Please sign out and sign in again.",
     "termsTelegram": "Secure checkout powered by Telegram Stars.",
     "termsGoogle": "Secure checkout powered by Google Play.",
     "termsWeb": "Secure checkout powered by Stripe/LemonSqueezy.",

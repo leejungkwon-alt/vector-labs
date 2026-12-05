@@ -269,6 +269,8 @@
     "iapSuccessStaging": "支付成功！（等待服务器验证）",
     "productFetchError": "无法获取商品信息。请检查 Play Console 设置。",
     "offerNotFoundError": "未找到订阅优惠。",
+    "loginRequired": "请先登录后再购买。",
+    "bindIdError": "无法确认账户信息，无法继续支付。请退出登录后重新登录。",
     "termsTelegram": "通过 Telegram Stars 安全结账",
     "termsGoogle": "通过 Google Play 安全结账",
     "termsWeb": "安全网页支付系统",

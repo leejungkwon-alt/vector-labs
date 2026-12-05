@@ -269,6 +269,8 @@
     "iapSuccessStaging": "¡Pago exitoso! (Esperando verificación del servidor)",
     "productFetchError": "Error al obtener info del producto. Comprueba ajustes en Play Console.",
     "offerNotFoundError": "Oferta de suscripción no encontrada.",
+    "loginRequired": "Inicia sesión antes de comprar.",
+    "bindIdError": "No pudimos verificar tu cuenta, así que la compra no puede continuar. Cierra sesión y vuelve a iniciarla.",
     "termsTelegram": "Pago seguro mediante Telegram Stars.",
     "termsGoogle": "Pago seguro mediante Google Play.",
     "termsWeb": "Sistema de pago web seguro.",
