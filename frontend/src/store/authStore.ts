@@ -16,6 +16,52 @@ WebBrowser.maybeCompleteAuthSession();
 const TOKEN_KEY = 'saju.access_token';
 const GUEST_TOKEN_BACKUP_KEY = 'saju.guest_token_backup';
 
+/**
+ * 익명 계정 발급(bootstrap/signInAnonymous/signOut) 동시 실행 방지용 싱글턴 락.
+ *
+ * 익명 계정은 `POST /auth/anonymous` 호출 1회 = users 행 1개 이므로,
+ * 같은 순간에 두 번 호출되면(StrictMode 이중 이펙트 · 같은 초 중복 탭 ·
+ * 로그아웃 중복 클릭 등) 서버에 계정이 2개 생긴다.
+ * 진행 중인 Promise 를 공유해 실제 네트워크 요청은 1회만 나가게 한다.
+ * (모듈 스코프 변수 — 컴포넌트 재마운트/리렌더와 무관하게 공유된다)
+ */
+let _anonInFlight: Promise<User> | null = null;
+
+/** 익명 계정을 (실행 중인 요청이 있으면 그 결과를) 반환한다. */
+function issueAnonymousOnce(): Promise<User> {
+  if (_anonInFlight) return _anonInFlight;
+  const p = (async () => {
+    const res = await api.anonymous();
+    await storage.setItem(TOKEN_KEY, res.access_token);
+    setAuthToken(res.access_token);
+    return res.user;
+  })();
+  _anonInFlight = p;
+  // 성공/실패 모두 락을 해제해야 다음 시도가 가능하다.
+  p.then(
+    () => { if (_anonInFlight === p) _anonInFlight = null; },
+    () => { if (_anonInFlight === p) _anonInFlight = null; },
+  );
+  return p;
+}
+
+/**
+ * 지금 진행 중인 발급(있으면)까지 재사용할 수 있도록 "즉시" 락을 선점한다.
+ *
+ * signOut 처럼 발급 전에 await 가 여러 번 끼는 흐름에서, 그 사이에 끝난 발급을
+ * 놓치고 두 번째 요청을 보내는 것을 막는다. 선점한 시점에 진행 중인 발급이 없으면
+ * 호출 시점에 새로 발급한다(아직 요청은 나가지 않고 await 시점에 실행).
+ */
+function claimAnonymousIssue(): Promise<User> {
+  const pending = _anonInFlight;
+  return pending ?? issueAnonymousOnce();
+}
+
+/** 테스트 격리용. 진행 중인 익명 발급 락을 비운다. */
+export function __resetAnonInFlight(): void {
+  _anonInFlight = null;
+}
+
 async function backupGuestToken(): Promise<void> {
   try {
     const existing = await storage.getItem(GUEST_TOKEN_BACKUP_KEY);
@@ -207,10 +253,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   authError: null,
   bootstrap: async () => {
     const createAnonymous = async () => {
-      const res = await api.anonymous();
-      await storage.setItem(TOKEN_KEY, res.access_token);
-      setAuthToken(res.access_token);
-      set({ user: res.user, ready: true, authError: null });
+      // 중복 실행 방지: 진행 중인 발급이 있으면 그 결과를 재사용한다.
+      const user = await issueAnonymousOnce();
+      set({ user, ready: true, authError: null });
     };
 
     try {
@@ -276,6 +321,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     if (!tg || !tg.initData) throw new Error("Telegram environment not found");
     
     const currentToken = await storage.getItem(TOKEN_KEY);
+    // 💡 현재 세션 토큰을 실제로 Authorization 헤더에 실어 보낸다.
+    //   (이전에는 currentToken 을 읽기만 하고 버려서, 서버가 "세션 없음"으로 판단해
+    //    이미 존재하는 익명 계정 대신 새 계정을 만드는 원인이 됐다.)
+    //   api/client.ts 의 module-level 토큰이 아직 복원 전일 수 있으므로 여기서 명시적으로 지정한다.
+    if (currentToken) setAuthToken(currentToken);
     const res = await api.loginTelegram(tg.initData);// ⚠️ api/client.ts 확인 필요
     await storage.setItem(TOKEN_KEY, res.access_token);
     setAuthToken(res.access_token);
@@ -302,10 +352,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     try { await useProfileStore.getState().loadProfile(); } catch {}
   },
   signInAnonymous: async () => {
-    const res = await api.anonymous();
-    await storage.setItem(TOKEN_KEY, res.access_token);
-    setAuthToken(res.access_token);
-    set({ user: res.user });
+    // 중복 실행 방지: bootstrap/signOut 과 겹쳐도 네트워크 요청은 1회만.
+    const user = await issueAnonymousOnce();
+    set({ user });
   },
   signOut: async () => {
     setAuthToken(null);
@@ -330,10 +379,10 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     try {
       await storage.deleteItem(TOKEN_KEY);
-      const res = await api.anonymous();
-      await storage.setItem(TOKEN_KEY, res.access_token);
-      setAuthToken(res.access_token);
-      set({ user: res.user, ready: true, authError: null });
+      // 중복 실행 방지: 로그아웃 연타 / 풀 리로드 직후의 bootstrap 과 겹쳐도 1회만 발급.
+      // (진행 중인 발급이 있으면 그 결과를 재사용)
+      const user = await claimAnonymousIssue();
+      set({ user, ready: true, authError: null });
       try { await useProfileStore.getState().loadProfile(); } catch {}
     } catch (e) {
       console.warn('[signOut] anonymous re-issue failed:', e);

@@ -154,6 +154,7 @@ def link_provider(
     try:
         updated = get_repository().link_social_identity(
             user["id"], identity["provider"], identity["subject"],
+            email=identity.get("email"),
         )
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
@@ -226,6 +227,10 @@ def login_provider(provider: str, body: LoginRequest):
                 f"POST /api/v1/auth/link/{identity['provider']}."
             ),
         )
+
+    # 예전에는 link 단계에서 email 을 저장하지 않아 NULL 로 남았다.
+    # 로그인할 때마다 "비어 있을 때만" 채워 자연 백필되도록 한다.
+    user = get_repository().backfill_user_email(user["id"], identity.get("email")) or user
 
     token = encode_token(user["id"])
     return {

@@ -232,7 +232,10 @@ async def get_purchases(user: dict = Depends(get_current_user)):
 # ------------------------- Google Play purchase verification -------------------------
 import hashlib
 from datetime import datetime, timezone
-from app.services import google_play
+
+# ⚠️ `google_play`(google-auth + requests) 는 결제 검증에서만 쓰인다.
+#    모듈 레벨에서 임포트하면 모든 콜드 스타트가 그 비용(로컬 측정 ~200ms)을 지불하므로,
+#    검증 엔드포인트 안에서 지연 임포트한다.
 
 SKU_SUBS = "gyeol_premium_monthly"
 SKU_ONETIME = "gyeol_onetime_credit"
@@ -267,6 +270,9 @@ async def verify_google_purchase(
     payload: GoogleVerifyRequest, user: dict = Depends(get_current_user)
 ):
     """Verify an Android Google Play purchase and grant the entitlement."""
+    # 콜드 스타트 비용을 결제 검증 요청으로 미루기 위한 지연 임포트(동작 동일).
+    from app.services import google_play
+
     if user.get("is_anonymous"):
         raise HTTPException(status_code=401, detail="Login required.")
     sku = payload.sku.strip()

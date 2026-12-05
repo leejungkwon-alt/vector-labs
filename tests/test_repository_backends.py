@@ -1,5 +1,6 @@
 """리포지토리: SQLite/PostgreSQL 동일 동작 + 운영 가드. PG 는 SAJU_TEST_DATABASE_URL 이 있을 때만."""
 import os
+import re
 import uuid
 
 import pytest
@@ -57,6 +58,32 @@ def test_social_link_conflict(repo):
         repo.link_social_identity(b, "google", subj)
 
 
+def test_social_link_stores_email(repo):
+    """link 시 email 이 저장되고, 이후 NULL 로 덮어쓰지 않는다 (SQLite/Postgres 공통)."""
+    subj = f"s-{uuid.uuid4().hex[:8]}"
+    u = repo.create_anonymous_user()["id"]
+    linked = repo.link_social_identity(u, "google", subj, email="user@example.com")
+    assert linked["email"] == "user@example.com"
+    # email 없이 다시 link 해도 기존 값 유지 (COALESCE)
+    again = repo.link_social_identity(u, "google", subj, email=None)
+    assert again["email"] == "user@example.com"
+
+
+def test_backfill_user_email_only_fills_empty(repo):
+    """backfill 은 비어 있는 email 만 채운다 (스키마 변경 없음)."""
+    a = repo.create_anonymous_user()["id"]
+    b = repo.create_anonymous_user()["id"]
+    subj_a = f"s-{uuid.uuid4().hex[:8]}"
+    subj_b = f"s-{uuid.uuid4().hex[:8]}"
+    repo.link_social_identity(a, "google", subj_a)            # email 없음
+    repo.link_social_identity(b, "google", subj_b, email="keep@example.com")
+
+    assert repo.backfill_user_email(a, None)["email"] is None
+    assert repo.backfill_user_email(a, "")["email"] is None
+    assert repo.backfill_user_email(a, "filled@example.com")["email"] == "filled@example.com"
+    assert repo.backfill_user_email(b, "other@example.com")["email"] == "keep@example.com"
+
+
 def test_delete_user_cascades(repo):
     u = repo.create_anonymous_user()["id"]
     repo.upsert_profile(u, {"birth_date": "1990-05-05"})
@@ -88,3 +115,175 @@ def test_production_with_explicit_sqlite_path_is_allowed(monkeypatch, tmp_path):
         assert isinstance(repo_mod.get_repository(), Repository)
     finally:
         repo_mod.reset_repository()
+
+
+# ===========================================================================
+# PostgresRepository._init_schema — 쿼리 수 축소 + 스키마 결과 동일성
+#
+# 운영 DB 에 접속하지 않기 위해 커넥션/풀을 가짜 객체로 바꿔 **실행되는 SQL 만 캡처**한다.
+# (네트워크/시크릿 불필요. SAJU_TEST_DATABASE_URL 이 있어도 쓰지 않는다.)
+# ===========================================================================
+class _FakeCursor:
+    def __init__(self, rows=None):
+        self._rows = rows or []
+
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
+    def fetchall(self):
+        return list(self._rows)
+
+
+class _FakeConn:
+    """psycopg 실제 연결 대역. 실행된 SQL 을 그대로 기록한다."""
+
+    def __init__(self, existing_columns):
+        # existing_columns: {(table, column)} — information_schema 조회 결과로 흉내낼 집합
+        self.existing = set(existing_columns)
+        self.statements = []
+
+    def execute(self, sql, params=None):
+        flat = " ".join(sql.split())
+        self.statements.append((flat, params))
+        if "information_schema.columns" in flat:
+            return _FakeCursor(
+                [{"table_name": t, "column_name": c} for (t, c) in sorted(self.existing)]
+            )
+        # ALTER TABLE ... ADD COLUMN 이 실제로 실행되면 이후 조회에서도 존재해야 한다
+        m = re.search(r"ALTER TABLE (\w+) ADD COLUMN (\w+)", flat)
+        if m:
+            self.existing.add((m.group(1), m.group(2)))
+        return _FakeCursor()
+
+    # `with self._pool.connection() as conn:` 형태 지원
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class _FakePool:
+    def __init__(self, conn):
+        self._conn = conn
+
+    def connection(self):
+        return self._conn
+
+
+def _run_init_schema(existing_columns):
+    """DB 접속 없이 PostgresRepository._init_schema 만 실행하고 캡처된 커넥션을 반환."""
+    repo = PostgresRepository.__new__(PostgresRepository)  # __init__ 우회(연결 안 함)
+    conn = _FakeConn(existing_columns)
+    repo._pool = _FakePool(conn)
+    repo._init_schema()
+    return conn
+
+
+def _columns_of_create_statement(stmt):
+    """CREATE TABLE IF NOT EXISTS <t> (...) 문에서 (table, column) 집합을 뽑는다."""
+    flat = " ".join(stmt.split())
+    m = re.search(r"CREATE TABLE IF NOT EXISTS (\w+)", flat)
+    if not m:
+        return set()
+    table = m.group(1)
+    body = flat[flat.index("(") + 1 : flat.rindex(")")]
+    skip = {"UNIQUE", "PRIMARY", "FOREIGN", "REFERENCES", "CONSTRAINT", "CHECK"}
+    cols = set()
+    for part in body.split(","):
+        col = part.strip().split(" ")[0]
+        if not col or col.upper() in skip:
+            continue
+        if re.fullmatch(r"[a-z_][a-z0-9_]*", col):
+            cols.add((table, col))
+    return cols
+
+
+def _all_expected_columns():
+    """_PG_MIGRATION_COLUMNS + _SCHEMA_STATEMENTS(CREATE TABLE) 가 만드는 컬럼 전체."""
+    expected = {(t, c) for t, c, _ddl in PostgresRepository._PG_MIGRATION_COLUMNS}
+    for stmt in repo_mod._SCHEMA_STATEMENTS:
+        expected |= _columns_of_create_statement(stmt)
+    return expected
+
+
+
+
+def test_pg_init_schema_uses_single_column_lookup():
+    """컬럼 존재 확인은 information_schema SELECT **1회**만 (예전: 18회)."""
+    conn = _run_init_schema(existing_columns=set())
+    meta_queries = [s for s, _ in conn.statements if "information_schema.columns" in s]
+    assert len(meta_queries) == 1, f"메타 조회가 {len(meta_queries)}회 발생: {meta_queries}"
+
+
+def test_pg_init_schema_removes_duplicate_onetime_credits_check():
+    """onetime_credits 확인/ALTER 가 중복되지 않는다."""
+    conn = _run_init_schema(existing_columns=set())
+    onetime_alters = [
+        s for s, _ in conn.statements
+        if "ALTER TABLE users ADD COLUMN onetime_credits" in s
+    ]
+    assert len(onetime_alters) == 1, onetime_alters
+
+
+def test_pg_init_schema_statement_count_when_up_to_date():
+    """이미 최신 스키마(=실제 재기동 대부분)일 때 문장 수: 22 → 11."""
+    conn = _run_init_schema(existing_columns=_all_expected_columns())
+    # lock(1) + CREATE TABLE(7) + 메타 조회(1) + 인덱스(1) + stripe_events(1) = 11
+    assert len(conn.statements) == 11, [s for s, _ in conn.statements]
+    assert [s for s, _ in conn.statements if s.startswith("ALTER TABLE")] == []
+
+
+def test_pg_init_schema_keeps_advisory_lock_and_ddl():
+    """advisory lock / CREATE TABLE / 부분 유니크 인덱스 / stripe_events 는 그대로 유지."""
+    conn = _run_init_schema(existing_columns=_all_expected_columns())
+    joined = "\n".join(s for s, _ in conn.statements)
+    assert "pg_advisory_xact_lock(7340301)" in joined
+    assert joined.index("pg_advisory_xact_lock") < joined.index("CREATE TABLE IF NOT EXISTS users")
+    for table in ("users", "profiles", "user_addons", "push_tokens", "purchases",
+                  "telegram_subscribers", "report_unlocks", "stripe_events"):
+        assert f"CREATE TABLE IF NOT EXISTS {table}" in joined, table
+    assert (
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_customer ON users(stripe_customer_id)"
+        " WHERE stripe_customer_id IS NOT NULL"
+    ) in joined
+
+
+def test_pg_init_schema_fresh_db_creates_every_expected_column():
+    """빈 DB(테이블 없음) → 마이그레이션 대상 컬럼이 모두 ALTER 로 생성된다(스키마 결과 동일)."""
+    conn = _run_init_schema(existing_columns=set())
+    migration_cols = {(t, c) for t, c, _ddl in PostgresRepository._PG_MIGRATION_COLUMNS}
+    # CREATE TABLE 이 만드는 기본 컬럼 + 누락분 ALTER 로 결국 expected 전체가 존재하게 된다
+    assert migration_cols <= conn.existing
+    # CREATE TABLE 문이 정의하는 컬럼은 DDL 로 이미 보장되므로 함께 검증만 한다
+    for stmt in repo_mod._SCHEMA_STATEMENTS:
+        for table, col in _columns_of_create_statement(stmt):
+            assert any(
+                f"CREATE TABLE IF NOT EXISTS {table}" in s for s, _ in conn.statements
+            )
+    assert len(_all_expected_columns()) > len(migration_cols)
+
+
+def test_pg_init_schema_partial_upgrade_only_alters_missing():
+    """일부 컬럼만 없는 DB → 없는 컬럼만 ALTER (있던 컬럼은 건드리지 않음)."""
+    existing = _all_expected_columns() - {
+        ("profiles", "mbti"),
+        ("users", "email"),
+        ("telegram_subscribers", "language_code"),
+    }
+    conn = _run_init_schema(existing_columns=existing)
+    alters = [s for s, _ in conn.statements if s.startswith("ALTER TABLE")]
+    assert len(alters) == 3, alters
+    assert any("profiles ADD COLUMN mbti" in s for s in alters)
+    assert any("users ADD COLUMN email" in s for s in alters)
+    assert any("telegram_subscribers ADD COLUMN language_code" in s for s in alters)
+
+
+def test_pg_init_schema_metadata_query_targets_expected_tables():
+    """메타 조회는 profiles/users/telegram_subscribers 만 대상으로 한다(파라미터 바인딩)."""
+    conn = _run_init_schema(existing_columns=set())
+    meta = [(s, p) for s, p in conn.statements if "information_schema.columns" in s][0]
+    sql, params = meta
+    assert "current_schema()" in sql
+    assert params is not None
+    assert sorted(params[0]) == ["profiles", "telegram_subscribers", "users"]

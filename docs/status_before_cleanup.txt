@@ -1,0 +1,45 @@
+ A eas.json
+ M frontend/app.json
+ M frontend/app/(tabs)/home.tsx
+ M frontend/package-lock.json
+ M frontend/src/api/client.ts
+ M frontend/src/components/SocialLoginModal.tsx
+ M frontend/src/components/poem/PoemFlipCard.tsx
+ M frontend/src/store/authStore.ts
+ D scripts/02_tma_ux.py
+ D scripts/03_safe_telegram_share.py
+ D scripts/04_fix_share_ui_and_tg.py
+ D scripts/05_debug_telegram_share.py
+ D scripts/06_fix_import_useAuthStore.py
+ D scripts/07_fix_web_and_telegram_share.py
+ D scripts/08_implement_share_result.py
+ D scripts/15_fix_web_share_v2.py
+ D scripts/16_fix_shared_route.py
+ D scripts/17_fix_share_render.py
+ D scripts/18_fix_double_wrap.py
+ D scripts/19_fix_share_debug.py
+ D scripts/20_fix_dynamic_sections.py
+ D scripts/21_fix_share_ui_match.py
+ D scripts/22_true_revert_share.py
+ D scripts/23_fix_telegram_share_alert.py
+ D scripts/24_telegram_image_download.py
+ D scripts/25_fix_telegram_alert_text.py
+ D scripts/29_android_iap_logic.py
+ D scripts/29_android_iap_logic_v2.py
+ D scripts/30_fix_app_json.py
+ D scripts/31_remove_iap_plugin.py
+ M scripts/add-purchase-i18n.mjs
+ D "scripts/famous_reports/IU_(\354\235\264\354\247\200\354\235\200).json"
+ D scripts/fix_provider_ui_context.py
+?? app.json
+?? content_generator.py
+?? docs/GYEOL_AUDIT.md
+?? docs/MBTI_PLAN.md
+?? frontend/src/components/poem/PoemWallpaperShot.tsx
+?? package-lock.json
+?? package.json
+?? scripts/add_locale_keys.py
+?? scripts/analyze_famous_reports.py
+?? "scripts/famous_reports/IU_\354\235\264\354\247\200\354\235\200.json"
+?? scripts/validate_famous.py
+?? weekly_ready_to_publish/

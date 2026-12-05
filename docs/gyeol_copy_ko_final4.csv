@@ -1,0 +1,54 @@
+﻿no,source,key,ko_new
+1,pack:mbti_temperament,AXIS_TITLES.ei,에너지를 얻는 방향
+2,pack:mbti_temperament,AXIS_TITLES.sn,세상을 받아들이는 방식
+3,pack:mbti_temperament,AXIS_TITLES.tf,정할 때의 기준
+4,pack:mbti_temperament,AXIS_TITLES.jp,일을 해 나가는 방식
+5,pack:mbti_temperament,AXIS_LINES.ei.E,사람들 속에서 움직일 때 힘이 나는 쪽에 가까울 수 있어요.
+6,pack:mbti_temperament,AXIS_LINES.ei.I,혼자 조용히 쉴 때 힘이 나는 쪽에 가까울 수 있어요.
+7,pack:mbti_temperament,AXIS_LINES.ei.EI,"사람들 속에서도, 혼자서도 비슷하게 힘이 날 수 있어요."
+8,pack:mbti_temperament,AXIS_LINES.sn.S,지금 눈앞의 사실을 먼저 보는 쪽에 가까울 수 있어요.
+9,pack:mbti_temperament,AXIS_LINES.sn.N,앞으로 어떻게 될지를 먼저 떠올리는 쪽에 가까울 수 있어요.
+10,pack:mbti_temperament,AXIS_LINES.sn.SN,"눈앞의 사실도, 앞으로의 모습도 비슷하게 살필 수 있어요."
+11,pack:mbti_temperament,AXIS_LINES.tf.T,정할 때 원칙과 이유를 먼저 따지는 쪽에 가까울 수 있어요.
+12,pack:mbti_temperament,AXIS_LINES.tf.F,정할 때 사람의 마음을 먼저 살피는 쪽에 가까울 수 있어요.
+13,pack:mbti_temperament,AXIS_LINES.tf.TF,"원칙도, 사람의 마음도 비슷하게 살필 수 있어요."
+14,pack:mbti_temperament,AXIS_LINES.jp.J,미리 계획을 세워 두는 쪽에 가까울 수 있어요.
+15,pack:mbti_temperament,AXIS_LINES.jp.P,그때그때 상황에 맞춰 움직이는 쪽에 가까울 수 있어요.
+16,pack:mbti_temperament,AXIS_LINES.jp.JP,계획 쪽인지 즉흥 쪽인지 뚜렷하게 보이지 않아요.
+17,pack:mbti_temperament,EVIDENCE.ei.S1_STRONG_DAY_MASTER,스스로를 받쳐 주는 힘이 넉넉해요. 그래서 먼저 움직이는 편일 수 있어요.
+18,pack:mbti_temperament,EVIDENCE.ei.S2_YEOKMA,새로운 곳으로 옮겨 다니는 흐름이 있어요. 한곳에 오래 머물지 않는 쪽이에요.
+19,pack:mbti_temperament,EVIDENCE.ei.S3_DAY_CHONG,한곳에 머물기보다 변화를 고르는 쪽이에요. 익숙한 자리보다 새로운 변화가 맞을 수 있어요.
+20,pack:mbti_temperament,EVIDENCE.ei.S4_HAS_CHONG,마음이 흔들리면 안에 두기보다 밖으로 풀어내는 편이에요. 움직이거나 표현하면서 풀 수 있어요.
+21,pack:mbti_temperament,EVIDENCE.ei.S6_GWEGANG,다들 망설이는 순간에 앞에 서는 힘이 있어요. 필요할 땐 먼저 나설 수 있어요.
+22,pack:mbti_temperament,EVIDENCE.ei.S7_YANGIN,밀어붙이는 힘이 센 편이에요. 한번 정하면 쉽게 물러서지 않을 수 있어요.
+23,pack:mbti_temperament,EVIDENCE.ei.S8_SANGGWAN,정해진 틀이 맞는지 한 번 더 따져 봐요. 그리고 내 방식으로 새로 해 보려는 편이에요.
+24,pack:mbti_temperament,EVIDENCE.ei.S9_PYEONGWAN,어려운 일을 피하지 않고 정면으로 맞서요. 부딪혀서 넘어가는 편이에요.
+25,pack:mbti_temperament,EVIDENCE.ei.S12_CHALLENGER,힘든 상황일수록 오히려 힘이 나는 편이에요. 느슨할 때보다 급할 때 더 움직일 수 있어요.
+26,pack:mbti_temperament,EVIDENCE.ei.S13_FIRE_DOMINANT,마음속에 뜨거운 열기가 가득해요. 그래서 밖으로 드러내며 사는 편이에요.
+27,pack:mbti_temperament,EVIDENCE.ei.S14_WOOD_DOMINANT,앞으로 뻗어 나가려는 힘이 강해요. 그래서 새 길을 잘 여는 편이에요.
+28,pack:mbti_temperament,EVIDENCE.ei.S15_EARTH_DEFICIENT,마음을 한곳에 붙잡아 주는 힘이 적은 편이에요. 그래서 자주 움직이게 돼요.
+29,pack:mbti_temperament,EVIDENCE.ei.S16_YONGSIN_EXPRESS,마음에 넘치는 힘이 있어요. 말이나 행동으로 표현하면서 풀어내는 쪽이에요.
+30,pack:mbti_temperament,EVIDENCE.ei.N1_HWAGAE,혼자 있는 시간에 마음이 채워져요. 조용히 쉬면서 힘을 얻는 사람이에요.
+31,pack:mbti_temperament,EVIDENCE.ei.N2_WEAK_DAY_MASTER,주변 분위기와 사람을 살피는 편이에요. 상대에 맞춰 가며 움직여요.
+32,pack:mbti_temperament,EVIDENCE.ei.N3_FIRE_DEFICIENT,시끌벅적한 곳보다 조용하고 따뜻한 곳이 더 편한 편이에요. 차분한 분위기에서 마음이 놓일 수 있어요.
+33,pack:mbti_temperament,EVIDENCE.ei.N4_METAL_DEFICIENT,부딪히기보다 부드럽게 넘기는 편이에요. 날카롭게 맞서기보다 둥글게 풀어 가요.
+34,pack:mbti_temperament,EVIDENCE.ei.N5_WATER_DEFICIENT,확실해질 때까지 천천히 살피는 편이에요. 서두르지 않고 알아본 뒤에 움직여요.
+35,pack:mbti_temperament,EVIDENCE.ei.N6_JEONGGWAN,정해진 순서와 규칙을 지키며 움직여요. 차분하게 차례를 따르는 편이에요.
+36,pack:mbti_temperament,EVIDENCE.ei.N7_DAY_HE,가까운 사람 곁에서 안정을 얻어요. 마음이 통하는 사람이 있으면 든든해요.
+37,pack:mbti_temperament,EVIDENCE.sn.SN_WEALTH_REAL,쓸모가 있는지 먼저 따져 봐요. 그리고 실속을 챙기는 편이에요.
+38,pack:mbti_temperament,EVIDENCE.sn.SN_EARTH_GROUND,눈앞의 현실과 확실한 것을 먼저 챙겨요. 눈에 보이는 것부터 확인하는 편이에요.
+39,pack:mbti_temperament,EVIDENCE.sn.SN_METAL_EDGE,이것저것 따져서 또렷하게 가르는 편이에요. 맞는 것과 아닌 것을 분명히 나눠요.
+40,pack:mbti_temperament,EVIDENCE.sn.SN_DIRECT_RESOURCE,하나를 깊이 배워서 제대로 아는 걸 좋아해요. 대충 알기보다 깊게 이해하려는 편이에요.
+41,pack:mbti_temperament,EVIDENCE.sn.SN_WATER_FLOW,작은 부분보다 큰 그림을 먼저 그려요. 앞으로 어떻게 흘러갈지를 먼저 떠올려요.
+42,pack:mbti_temperament,EVIDENCE.sn.SN_INDIRECT_RESOURCE,눈에 보이지 않는 흐름을 읽는 직관이 있어요. 말하지 않은 분위기를 알아챌 수 있어요.
+43,pack:mbti_temperament,EVIDENCE.tf.TF_GWANSUNG_COUNT,정해진 규칙과 원칙을 먼저 따지는 편이에요. 모두가 지켜야 하는 기준을 중요하게 봐요.
+44,pack:mbti_temperament,EVIDENCE.tf.TF_JAESEONG_COUNT,계산이 빠르고 실리를 따지는 편이에요. 어느 쪽이 더 득이 되는지 빨리 살펴요.
+45,pack:mbti_temperament,EVIDENCE.tf.TF_INSUNG_COUNT,사람 마음과 관계를 먼저 챙기는 편이에요. 일보다 사람의 기분을 먼저 살필 수 있어요.
+46,pack:mbti_temperament,EVIDENCE.tf.TF_EATING_GT_HURTING,상대가 상처받지 않게 부드럽게 말해요. 배려하며 전하는 쪽에 가까워요.
+47,pack:mbti_temperament,EVIDENCE.tf.TF_EATING_GOD,사람 마음을 먼저 살펴요. 그리고 부드럽게 말을 건네는 편이에요.
+48,pack:mbti_temperament,EVIDENCE.tf.TF_YONGSIN_ROLE_F,지금 힘을 쓰는 방식이 관계 쪽에 가까워요. 사람과 마음을 나누는 데 에너지를 써요.
+49,pack:mbti_temperament,EVIDENCE.tf.TF_YONGSIN_ROLE_T,지금 힘을 쓰는 방식이 원칙 쪽에 가까워요. 기준을 세우고 정리하는 데 힘을 써요.
+50,pack:mbti_temperament,EVIDENCE.tf.TF_WOLJI_SUPPORT_F,태어난 달의 흐름이 나를 도와주는 쪽이에요. 마음을 편하게 받쳐 주는 힘이 될 수 있어요.
+51,pack:mbti_temperament,EVIDENCE.tf.TF_WOLJI_SUPPORT_T,태어난 달의 흐름이 나를 다잡는 쪽이에요. 스스로 기준을 지키게 하는 힘이 될 수 있어요.
+52,pack:mbti_temperament,EVIDENCE.jp.JP_SEASON_J,태어난 계절의 흐름이 계획 쪽에 가까워요. 차근차근 준비하는 쪽이 맞을 수 있어요.
+53,pack:mbti_temperament,EVIDENCE.jp.JP_SEASON_P,태어난 계절의 흐름이 즉흥 쪽에 가까워요. 그때그때 맞춰 움직이는 쪽이 맞을 수 있어요.

@@ -41,6 +41,30 @@ _SQLITE_INIT = _class_method_source("Repository", "_init_schema")
 _PG_INIT = _class_method_source("PostgresRepository", "_init_schema")
 
 
+def _class_attr_source(cls, attr: str) -> str:
+    """클래스 상수(예: _PG_MIGRATION_COLUMNS)의 정의 소스만 잘라낸다."""
+    tree = ast.parse(_load_source())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef) and node.name == cls:
+            for item in node.body:
+                targets = []
+                if isinstance(item, ast.Assign):
+                    targets = item.targets
+                elif isinstance(item, ast.AnnAssign):
+                    targets = [item.target]
+                if any(isinstance(t, ast.Name) and t.id == attr for t in targets):
+                    segment = ast.get_source_segment(_load_source(), item)
+                    assert segment, f"{cls}.{attr} 소스를 찾을 수 없음"
+                    return segment
+    raise AssertionError(f"{cls}.{attr} 정의를 찾을 수 없음")
+
+
+# Postgres 마이그레이션 ALTER 정의는 `_init_schema` 본문 + 클래스 상수 두 곳에 있다.
+# (2026-12: 컬럼별 information_schema SELECT 18회 → 1회 조회로 통합하면서 이동)
+_PG_MIGRATION_CONST_SRC = _class_attr_source("PostgresRepository", "_PG_MIGRATION_COLUMNS")
+_PG_ALTER_SRC = _PG_INIT + "\n" + _PG_MIGRATION_CONST_SRC
+
+
 def _sqlite_altered_columns(src: str) -> set[tuple[str, str]]:
     """SQLite 블록에서 ALTER 하는 (테이블, 컬럼).
 
@@ -55,11 +79,22 @@ def _sqlite_altered_columns(src: str) -> set[tuple[str, str]]:
         cols = re.findall(r'"([a-z_]+)"', loop.group(1))
         for c in cols:
             found.add(("users", c.lower()))
+    # telegram_subscribers.language_code 는 PRAGMA table_info 분기로 처리한다.
+    #   if "language_code" not in cols: exec_driver_sql("ALTER TABLE telegram_subscribers "
+    #                                                   "ADD COLUMN language_code TEXT")
+    if '"language_code" not in cols' in src:
+
+        found.add(("telegram_subscribers", "language_code"))
     return found
 
 
 def _pg_altered_columns(src: str) -> set[tuple[str, str]]:
-    """Postgres 블록에서 ALTER 하는 (테이블, 컬럼). IF NOT EXISTS 형태 포함."""
+    """Postgres 블록에서 ALTER 하는 (테이블, 컬럼). IF NOT EXISTS 형태 포함.
+
+    2026-12: ALTER 목록이 `_init_schema` 본문의 리터럴에서 클래스 상수
+    `_PG_MIGRATION_COLUMNS` (table, column, ddl) 튜플로 옮겨졌다.
+    소스 전체에서 두 형태를 모두 읽어 대칭성 검사를 그대로 유지한다.
+    """
     found = set()
     for m in re.finditer(r'ALTER TABLE (\w+) ADD COLUMN (?:IF NOT EXISTS )?(\w+)', src, re.I):
         col = m.group(2)
@@ -73,6 +108,15 @@ def _pg_altered_columns(src: str) -> set[tuple[str, str]]:
         cols = re.findall(r'"([a-z_]+)"', loop.group(1))
         for c in cols:
             found.add(("users", c.lower()))
+    # → (table, column, ddl) 튜플 상수 형태 (_PG_MIGRATION_COLUMNS)
+    for m in re.finditer(
+        r'\(\s*"(\w+)"\s*,\s*"(\w+)"\s*,\s*"ALTER TABLE (\w+) ADD COLUMN (\w+)',
+        src,
+    ):
+        assert m.group(1) == m.group(3) and m.group(2) == m.group(4), (
+            f"튜플의 (table, column) 과 DDL 이 불일치: {m.group(0)}"
+        )
+        found.add((m.group(1).lower(), m.group(2).lower()))
     return found
 
 
@@ -81,11 +125,11 @@ def _pg_altered_columns(src: str) -> set[tuple[str, str]]:
 # ============================================================
 
 def test_postgres_init_schema_adds_birth_time_mode():
-    assert "birth_time_mode" in _PG_INIT, (
-        "PostgresRepository._init_schema 에 birth_time_mode ALTER 누락 — "
+    assert "birth_time_mode" in _PG_ALTER_SRC, (
+        "PostgresRepository 마이그레이션에 birth_time_mode ALTER 누락 — "
         "Neon/Postgres 에서 upsert 가 UndefinedColumn 으로 실패한다"
     )
-    assert ("profiles", "birth_time_mode") in _pg_altered_columns(_PG_INIT)
+    assert ("profiles", "birth_time_mode") in _pg_altered_columns(_PG_ALTER_SRC)
 
 
 def test_sqlite_init_schema_adds_birth_time_mode():
@@ -98,7 +142,7 @@ def test_sqlite_init_schema_adds_birth_time_mode():
 
 def test_alter_lists_are_symmetric():
     sqlite_cols = _sqlite_altered_columns(_SQLITE_INIT)
-    pg_cols = _pg_altered_columns(_PG_INIT)
+    pg_cols = _pg_altered_columns(_PG_ALTER_SRC)
 
     missing_in_pg = sorted(sqlite_cols - pg_cols)
     missing_in_sqlite = sorted(pg_cols - sqlite_cols)
@@ -148,7 +192,7 @@ def test_schema_columns_covered_by_migrations():
     의도적으로 허용 목록에 추가(=리뷰 강제)하도록 만든다.
     """
     declared = _columns_declared_in_schema_statements()
-    altered_both = _sqlite_altered_columns(_SQLITE_INIT) | _pg_altered_columns(_PG_INIT)
+    altered_both = _sqlite_altered_columns(_SQLITE_INIT) | _pg_altered_columns(_PG_ALTER_SRC)
     for table, cols in declared.items():
         altered = {c for (t, c) in altered_both if t == table}
         missing = sorted(c for c in (altered - cols) if (table, c) not in _ALTER_ONLY_ALLOWED)
@@ -163,7 +207,7 @@ def test_schema_columns_covered_by_migrations():
 def test_profiles_required_columns_present_in_both_creates():
     """profiles 의 upsert 가 쓰는 핵심 컬럼이 CREATE/ALTER 어딘가에는 정의돼야 한다."""
     declared = _columns_declared_in_schema_statements().get("profiles", set())
-    altered = {c for (t, c) in _sqlite_altered_columns(_SQLITE_INIT) | _pg_altered_columns(_PG_INIT) if t == "profiles"}
+    altered = {c for (t, c) in _sqlite_altered_columns(_SQLITE_INIT) | _pg_altered_columns(_PG_ALTER_SRC) if t == "profiles"}
     available = declared | altered
     for col in ("user_id", "birth_date", "birth_time", "birth_time_mode", "updated_at"):
         assert col in available, f"profiles.{col} 이 CREATE/ALTER 어디에도 없음"

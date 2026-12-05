@@ -55,7 +55,10 @@ def apple_setup(monkeypatch):
 def test_apple_valid(apple_setup):
     token = _make_apple_token(apple_setup)
     result = prov.verify_provider_token("apple", token)
-    assert result == {"provider": "apple", "subject": "apple-sub-1"}
+    assert result["provider"] == "apple"
+    assert result["subject"] == "apple-sub-1"
+    # email 클레임이 없는 토큰 → None
+    assert result["email"] is None
 
 
 def test_apple_expired(apple_setup):
@@ -102,7 +105,9 @@ def test_apple_missing_env(monkeypatch, apple_setup):
 
 def test_mock_still_works_in_dev(apple_setup):
     result = prov.verify_provider_token("apple", "mock:dev-user")
-    assert result == {"provider": "apple", "subject": "dev-user"}
+    assert result["provider"] == "apple"
+    assert result["subject"] == "dev-user"
+    assert result["email"] is None
 
 
 def test_mock_rejected_in_production(monkeypatch, apple_setup):
@@ -162,7 +167,63 @@ def google_setup(monkeypatch):
 def test_google_valid(google_setup):
     token = _make_google_token(google_setup)
     result = prov.verify_provider_token("google", token)
-    assert result == {"provider": "google", "subject": "google-sub-1"}
+    assert result["provider"] == "google"
+    assert result["subject"] == "google-sub-1"
+    # email 클레임이 없는 토큰 → None
+    assert result["email"] is None
+
+
+# ---- Google email 추출 (2026-12: users.email 이 항상 NULL 이던 원인) ----
+def test_google_email_extracted(google_setup):
+    token = _make_google_token(
+        google_setup, email="user@example.com", email_verified=True
+    )
+    result = prov.verify_provider_token("google", token)
+    assert result["email"] == "user@example.com"
+
+
+def test_google_email_trimmed(google_setup):
+    token = _make_google_token(google_setup, email="  user@example.com  ")
+    result = prov.verify_provider_token("google", token)
+    assert result["email"] == "user@example.com"
+
+
+def test_google_email_unverified_dropped(google_setup):
+    token = _make_google_token(google_setup, email="user@example.com", email_verified=False)
+    result = prov.verify_provider_token("google", token)
+    assert result["email"] is None
+
+
+def test_google_email_unverified_string_false_dropped(google_setup):
+    token = _make_google_token(
+        google_setup, email="user@example.com", email_verified="false"
+    )
+    result = prov.verify_provider_token("google", token)
+    assert result["email"] is None
+
+
+def test_google_email_blank_dropped(google_setup):
+    token = _make_google_token(google_setup, email="   ")
+    result = prov.verify_provider_token("google", token)
+    assert result["email"] is None
+
+
+def test_google_email_non_string_dropped(google_setup):
+    token = _make_google_token(google_setup, email=12345)
+    result = prov.verify_provider_token("google", token)
+    assert result["email"] is None
+
+
+def test_google_email_too_long_dropped(google_setup):
+    token = _make_google_token(google_setup, email="a" * 250 + "@example.com")
+    result = prov.verify_provider_token("google", token)
+    assert result["email"] is None
+
+
+def test_apple_email_extracted(apple_setup):
+    token = _make_apple_token(apple_setup, email="apple@privaterelay.appleid.com")
+    result = prov.verify_provider_token("apple", token)
+    assert result["email"] == "apple@privaterelay.appleid.com"
 
 
 def test_google_expired(google_setup):
@@ -201,7 +262,9 @@ def test_google_missing_env(monkeypatch, google_setup):
 
 def test_google_mock_still_works_in_dev(google_setup):
     result = prov.verify_provider_token("google", "mock:dev-google")
-    assert result == {"provider": "google", "subject": "dev-google"}
+    assert result["provider"] == "google"
+    assert result["subject"] == "dev-google"
+    assert result["email"] is None
 
 
 def test_google_mock_rejected_in_production(monkeypatch, google_setup):
@@ -242,7 +305,10 @@ def test_kakao_valid(monkeypatch, kakao_env):
     resp = _FakeKakaoResp(200, {"id": 123456789})
     monkeypatch.setattr(prov.httpx, "get", _fake_kakao_get(resp))
     result = prov.verify_provider_token("kakao", "kakao-access-token-xyz")
-    assert result == {"provider": "kakao", "subject": "123456789"}
+    assert result["provider"] == "kakao"
+    assert result["subject"] == "123456789"
+    # 카카오 access token 조회 경로에서는 email 을 수집하지 않는다(스코프 확대 필요)
+    assert result["email"] is None
 
 
 def test_kakao_unauthorized(monkeypatch, kakao_env):
@@ -305,7 +371,9 @@ def test_kakao_missing_env(monkeypatch, kakao_env):
 
 def test_kakao_mock_still_works_in_dev(kakao_env):
     result = prov.verify_provider_token("kakao", "mock:dev-kakao")
-    assert result == {"provider": "kakao", "subject": "dev-kakao"}
+    assert result["provider"] == "kakao"
+    assert result["subject"] == "dev-kakao"
+    assert result["email"] is None
 
 
 def test_kakao_mock_rejected_in_production(monkeypatch, kakao_env):
@@ -329,7 +397,8 @@ def test_apple_none_token(apple_setup):
 
 def test_provider_case_insensitive(apple_setup):
     result = prov.verify_provider_token("APPLE", "mock:dev")
-    assert result == {"provider": "apple", "subject": "dev"}
+    assert result["provider"] == "apple"
+    assert result["subject"] == "dev"
 
 
 def test_provider_non_string(apple_setup):
@@ -393,7 +462,8 @@ def test_jwks_kid_rotation_retry(monkeypatch):
     )
 
     result = prov.verify_provider_token("apple", token)
-    assert result == {"provider": "apple", "subject": "rotated"}
+    assert result["email"] is None
+    assert result["subject"] == "rotated"
     assert calls["n"] == 2  # 1차 실패 → 재시도 1회
 
     prov._JWKS_CACHE.clear()
@@ -510,4 +580,5 @@ def test_mock_token_accepted_in_dev(monkeypatch):
 
     monkeypatch.setenv("SAJU_ENV", "development")
     out = prov.verify_provider_token("google", "mock:bob")
-    assert out == {"provider": "google", "subject": "bob"}
+    assert out["provider"] == "google"
+    assert out["subject"] == "bob"

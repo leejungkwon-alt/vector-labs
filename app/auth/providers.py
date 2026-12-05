@@ -74,7 +74,7 @@ def _verify_mock(provider: str, token: str) -> dict:
         raise ProviderTokenError("Empty subject after 'mock:'.")
     if len(subject) > _MAX_SUBJECT_LEN:
         raise ProviderTokenError("Subject too long.")
-    return {"provider": provider, "subject": subject}
+    return {"provider": provider, "subject": subject, "email": None}
 
 
 def _fetch_jwks(provider: str) -> dict:
@@ -152,15 +152,49 @@ def _decode_oidc_token(provider: str, token: str, *, verify_aud: bool = True) ->
 
 
 
+def _extract_email(claims: dict) -> str | None:
+    """ID 토큰 claims 에서 저장 가능한 email 만 뽑는다.
+
+    - email 클레임이 없으면 None (Apple 은 최초 동의 시에만 내려준다)
+    - `email_verified` 가 명시적으로 False 면 None
+      (문자열 "false" 도 False 로 본다 — 일부 provider 가 문자열로 내려준다)
+    - 공백/빈 문자열/최대 길이 초과는 None
+    """
+    raw = claims.get("email")
+    if not isinstance(raw, str):
+        return None
+    email = raw.strip()
+    if not email or len(email) > 256:
+        return None
+    verified = claims.get("email_verified")
+    if isinstance(verified, str):
+        if verified.strip().lower() == "false":
+            return None
+    elif verified is False:
+        return None
+    return email
+
+
+
 def _verify_apple(token: str) -> dict:
     claims = _decode_oidc_token("apple", token)
-    return {"provider": "apple", "subject": claims["sub"]}
+    return {
+        "provider": "apple",
+        "subject": claims["sub"],
+        "email": _extract_email(claims),
+    }
 
 
 
 def _verify_google(token: str) -> dict:
     claims = _decode_oidc_token("google", token)
-    return {"provider": "google", "subject": claims["sub"]}
+    # Google ID 토큰은 email / email_verified 를 담고 있다.
+    # 이전에는 sub 만 반환해 users.email 이 항상 NULL 로 남았다(2026-12 조사).
+    return {
+        "provider": "google",
+        "subject": claims["sub"],
+        "email": _extract_email(claims),
+    }
 
 
 
@@ -211,7 +245,7 @@ def _verify_kakao(token: str) -> dict:
     if len(subject) > _MAX_SUBJECT_LEN:
         raise ProviderTokenError("Kakao user id too long.")
 
-    return {"provider": "kakao", "subject": subject}
+    return {"provider": "kakao", "subject": subject, "email": None}
 
 
 

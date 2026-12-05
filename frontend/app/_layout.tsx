@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTelegramUX } from "@/hooks/useTelegramUX";
 import { Stack } from "expo-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -47,6 +47,8 @@ export default function RootLayout() {
   const loadProfile = useProfileStore((s) => s.loadProfile);
   const loadLang = useLanguageStore((s) => s.loadLang);
   const [appReady, setAppReady] = useState(false);
+  // bootstrap 1회 실행 가드 (StrictMode 이중 이펙트 / 재렌더 방어)
+  const bootstrappedRef = useRef(false);
 
   useEffect(() => {
     if (typeof window !== "undefined" && (window as any).Telegram?.WebApp) {
@@ -58,6 +60,11 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
+    // 💡 bootstrap 은 앱 시작 시 1회만. (StrictMode 이중 이펙트 / 리렌더로
+    //    prepare() 가 두 번 돌면 "토큰 없는" 상태에서 익명 계정이 2개 생긴다)
+    if (bootstrappedRef.current) return;
+    bootstrappedRef.current = true;
+
     async function prepare() {
       try {
         await bootstrap();

@@ -320,7 +320,10 @@ class _BaseRepository:
     def link_social_identity(
         self, user_id: str, provider: str, subject: str, email: str | None = None
     ) -> dict:
-        """익명 → 소셜 승격. 다른 사용자가 이미 점유한 identity 면 ValueError."""
+        """익명 → 소셜 승격. 다른 사용자가 이미 점유한 identity 면 ValueError.
+
+        email 이 주어지면 저장한다(COALESCE 라서 NULL 전달 시 기존 값 유지).
+        """
         existing = self.find_user_by_social(provider, subject)
         if existing is not None and existing["id"] != user_id:
             raise ValueError(
@@ -334,6 +337,20 @@ class _BaseRepository:
             )
         except self._integrity_errors as e:
             raise ValueError(f"Link failed: {e}") from e
+        return self.get_user(user_id)
+
+    def backfill_user_email(self, user_id: str, email: str | None) -> dict | None:
+        """소셜 재로그인 시 비어 있는 email 만 채운다 (2026-12 이전 데이터 백필).
+
+        이미 값이 있으면 건드리지 않는다(COALESCE(?, email) 와 동일 규칙).
+        스키마 변경 없이 UPDATE 한 문장만 실행한다.
+        """
+        if not email:
+            return self.get_user(user_id)
+        self._run(
+            "UPDATE users SET email = COALESCE(NULLIF(email, ''), ?) WHERE id = ?",
+            (email, user_id),
+        )
         return self.get_user(user_id)
 
     def delete_user(self, user_id: str) -> bool:
@@ -726,56 +743,56 @@ class PostgresRepository(_BaseRepository):
         # 이 모듈의 SQL 에는 리터럴 '?' / '%' 가 없다.
         return sql.replace("?", "%s")
 
+    # 기동/첫 요청 1회 실행되는 마이그레이션 목록.
+    # (table, column, ALTER TABLE ... ADD COLUMN ...) — 대상 테이블의 컬럼을 **1회만** 조회하고
+    # 없는 것만 ALTER 한다. 예전에는 컬럼마다 information_schema SELECT 를 따로 보내
+    # (게다가 onetime_credits 는 같은 확인이 중복) 첫 요청마다 18회 왕복이 발생했다.
+    _PG_MIGRATION_COLUMNS = (
+        ("telegram_subscribers", "language_code",
+         "ALTER TABLE telegram_subscribers ADD COLUMN language_code TEXT"),
+        # migration (생년월일 변경 횟수 제한)
+        ("profiles", "dob_change_count",
+         "ALTER TABLE profiles ADD COLUMN dob_change_count INTEGER NOT NULL DEFAULT 0"),
+        ("profiles", "last_dob_change_at",
+         "ALTER TABLE profiles ADD COLUMN last_dob_change_at TEXT"),
+        # migration (birth_time_mode): profiles 에 컬럼이 없던 시절 데이터 호환.
+        # ⚠️ SQLite 블록(PRAGMA 기반)과 **반드시 쌍으로** 유지해야 한다.
+        #    (이 블록이 빠져 Neon/Postgres 에서 upsert 가 UndefinedColumn 으로 실패했다)
+        ("profiles", "birth_time_mode",
+         "ALTER TABLE profiles ADD COLUMN birth_time_mode TEXT"),
+        # migration (사주×MBTI 대조): 자기신고 MBTI (nullable, 미입력 = 건너뜀)
+        ("profiles", "mbti",
+         "ALTER TABLE profiles ADD COLUMN mbti TEXT"),
+        # migration (2026-11 Stripe)
+        ("users", "stripe_customer_id", "ALTER TABLE users ADD COLUMN stripe_customer_id TEXT"),
+        ("users", "stripe_subscription_id", "ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT"),
+        ("users", "subscription_status", "ALTER TABLE users ADD COLUMN subscription_status TEXT"),
+        ("users", "current_period_end", "ALTER TABLE users ADD COLUMN current_period_end TEXT"),
+        ("users", "email", "ALTER TABLE users ADD COLUMN email TEXT"),
+        ("users", "onetime_credits", "ALTER TABLE users ADD COLUMN onetime_credits INTEGER DEFAULT 0"),
+    )
+
     def _init_schema(self) -> None:
         with self._pool.connection() as conn:
             # 다중 인스턴스 동시 기동 시 DDL 경쟁 방지
             conn.execute("SELECT pg_advisory_xact_lock(7340301)")
             for stmt in _SCHEMA_STATEMENTS:
                 conn.execute(stmt)
-            # migration (Phase 4-B)
-            row = conn.execute(
-                "SELECT 1 FROM information_schema.columns "
-                "WHERE table_name = 'telegram_subscribers' "
-                "AND column_name = 'language_code' "
-                "AND table_schema = current_schema()"
-            ).fetchone()
-            if row is None:
-                conn.execute(
-                    "ALTER TABLE telegram_subscribers "
-                    "ADD COLUMN language_code TEXT"
-                )
 
+            # ---- 마이그레이션: 필요한 컬럼 존재 여부를 1회 조회로 판정 ----
+            # (예전엔 컬럼 1개당 SELECT 1회 = 18회 왕복)
+            wanted = self._PG_MIGRATION_COLUMNS
+            tables = sorted({t for t, _c, _d in wanted})
+            rows = conn.execute(
+                "SELECT table_name, column_name FROM information_schema.columns "
+                "WHERE table_schema = current_schema() AND table_name = ANY(%s)",
+                (tables,),
+            ).fetchall()
+            present = {(r["table_name"], r["column_name"]) for r in rows}
+            for table, column, ddl in wanted:
+                if (table, column) not in present:
+                    conn.execute(ddl)
 
-            # migration (생년월일 변경 횟수 제한)
-            conn.execute(
-                "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS "
-                "dob_change_count INTEGER NOT NULL DEFAULT 0"
-            )
-            conn.execute(
-                "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS last_dob_change_at TEXT"
-            )
-
-            # migration (birth_time_mode): profiles 에 컬럼이 없던 시절 데이터 호환.
-            # ⚠️ SQLite 블록(PRAGMA 기반)과 **반드시 쌍으로** 유지해야 한다.
-            #    (이 블록이 빠져 Neon/Postgres 에서 upsert 가 UndefinedColumn 으로 실패했다)
-            conn.execute(
-                "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS birth_time_mode TEXT"
-            )
-
-            # migration (사주×MBTI 대조): 자기신고 MBTI (nullable, 미입력 = 건너뜀)
-            conn.execute("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS mbti TEXT")
-
-            # migration (2026-11 Stripe)
-            for col in ["stripe_customer_id", "stripe_subscription_id", "subscription_status", "current_period_end", "email"]:
-                r = conn.execute("SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name=%s AND table_schema=current_schema()", (col,)).fetchone()
-                if r is None:
-                    conn.execute(f"ALTER TABLE users ADD COLUMN {col} TEXT")
-            r = conn.execute("SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='onetime_credits' AND table_schema=current_schema()").fetchone()
-            if r is None:
-                conn.execute("ALTER TABLE users ADD COLUMN onetime_credits INTEGER DEFAULT 0")
-            r = conn.execute("SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='onetime_credits' AND table_schema=current_schema()").fetchone()
-            if r is None:
-                conn.execute("ALTER TABLE users ADD COLUMN onetime_credits INTEGER DEFAULT 0")
             conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_customer ON users(stripe_customer_id) WHERE stripe_customer_id IS NOT NULL")
             conn.execute("CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, processed_at TEXT NOT NULL)")
     def _one(self, sql, params=()):

@@ -5,7 +5,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert, Platform, Linking, Scr
 import { Switch } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { colors, spacing, radius } from "@/theme";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, refreshUser } from "@/store/authStore";
 import { useProfileStore } from "@/store/profileStore";
 import { usePoemStore } from "@/store/poemStore";
 import { api } from "@/api/client";
@@ -23,6 +23,8 @@ export default function SettingsScreen() {
 
   const [showLogin, setShowLogin] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
+  // 텔레그램 로그인 버튼 중복 클릭 가드 (동시 2회 요청 시 서버에 계정이 2개 생길 수 있음)
+  const [isTgLoginLoading, setIsTgLoginLoading] = useState(false);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [unlockedYears, setUnlockedYears] = useState<number[]>([]); // 1회권으로 열린 리포트 연도
   const yearUnlocked = unlockedYears.includes(new Date().getFullYear());
@@ -309,11 +311,21 @@ export default function SettingsScreen() {
               {t("settings.telegramLoginDesc")}
             </Text>
             <TouchableOpacity 
-              style={[styles.upgradeBtn, { backgroundColor: "#0088cc" }]} 
-              onPress={() => {
-                useAuthStore.getState().loginWithTelegram().then(() => {
-                  useAuthStore.getState().bootstrap();
-                }).catch((e: any) => alert(e.message));
+              style={[styles.upgradeBtn, { backgroundColor: "#0088cc", opacity: isTgLoginLoading ? 0.6 : 1 }]} 
+              disabled={isTgLoginLoading}
+              onPress={async () => {
+                if (isTgLoginLoading) return; // 연타 방어 (중복 익명 발급 방지)
+                setIsTgLoginLoading(true);
+                try {
+                  await useAuthStore.getState().loginWithTelegram();
+                  // loginWithTelegram 이 이미 user/토큰을 확정하므로 bootstrap(익명 재발급 가능) 대신
+                  // 유저 정보만 새로고침한다.
+                  await refreshUser();
+                } catch (e: any) {
+                  alert(e.message);
+                } finally {
+                  setIsTgLoginLoading(false);
+                }
               }}
             >
               <Text style={styles.upgradeBtnText}>{t("settings.telegramLoginCta")}</Text>

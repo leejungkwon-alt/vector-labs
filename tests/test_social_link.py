@@ -182,3 +182,127 @@ def test_login_isolated_between_providers(fresh_auth):
         json={"provider_token": "mock:same-sub"},
     )
     assert r.status_code == 404
+
+
+# ===========================================================================
+# Google/Apple email 저장 (2026-12: social_provider='google' 인데 email NULL 이던 문제)
+# ===========================================================================
+def _install_fake_google_jwks(monkeypatch, key):
+    """실제 Google ID 토큰을 검증 통과시키기 위해 JWKS fetch 만 가짜로 바꾼다."""
+    import jwt as pyjwt
+    from jwt.algorithms import RSAAlgorithm
+    from app.auth import providers as prov
+
+    jwk = RSAAlgorithm.to_jwk(key.public_key(), as_dict=True)
+    jwk["kid"] = "g-kid"
+    jwk["alg"] = "RS256"
+    monkeypatch.setenv("SAJU_GOOGLE_CLIENT_ID", "test-client-id")
+    monkeypatch.setenv("SAJU_ENV", "development")
+    prov._JWKS_CACHE.clear()
+    monkeypatch.setattr(
+        prov, "_fetch_jwks", lambda _p: {"g-kid": RSAAlgorithm.from_jwk(jwk)}
+    )
+
+    def make_token(**claims):
+        import time as _t
+
+        now = int(_t.time())
+        base = {
+            "iss": "https://accounts.google.com",
+            "aud": "test-client-id",
+            "sub": "google-real-sub",
+            "iat": now,
+            "exp": now + 300,
+        }
+        base.update(claims)
+        return pyjwt.encode(base, key, algorithm="RS256", headers={"kid": "g-kid"})
+
+    return make_token
+
+
+def _google_key():
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+def test_link_google_stores_email(fresh_auth, monkeypatch):
+    """link 시 Google ID 토큰의 email 이 users.email 에 저장된다."""
+    make_token = _install_fake_google_jwks(monkeypatch, _google_key())
+    from app.auth.repository import get_repository
+
+    a = _anon()
+    r = client.post(
+        "/api/v1/auth/link/google",
+        headers=_h(a["access_token"]),
+        json={"provider_token": make_token(email="me@example.com", email_verified=True)},
+    )
+    assert r.status_code == 200, r.text
+    row = get_repository().get_user(a["user"]["id"])
+    assert row["email"] == "me@example.com"
+    assert row["social_provider"] == "google"
+
+
+def test_link_google_unverified_email_not_stored(fresh_auth, monkeypatch):
+    make_token = _install_fake_google_jwks(monkeypatch, _google_key())
+    from app.auth.repository import get_repository
+
+    a = _anon()
+    r = client.post(
+        "/api/v1/auth/link/google",
+        headers=_h(a["access_token"]),
+        json={"provider_token": make_token(email="me@example.com", email_verified=False)},
+    )
+    assert r.status_code == 200, r.text
+    assert get_repository().get_user(a["user"]["id"])["email"] is None
+
+
+def test_login_backfills_missing_email(fresh_auth, monkeypatch):
+    """email 없이 링크된 기존 계정도 재로그인 시 email 이 채워진다(자연 백필)."""
+    make_token = _install_fake_google_jwks(monkeypatch, _google_key())
+    from app.auth.repository import get_repository
+
+    # 1) 예전 데이터처럼 email 이 비어 있는 상태를 만든다 (mock 링크 = email 없음)
+    a = _anon()
+    client.post(
+        "/api/v1/auth/link/google",
+        headers=_h(a["access_token"]),
+        json={"provider_token": "mock:legacy-sub"},
+    )
+    assert get_repository().get_user(a["user"]["id"])["email"] is None
+
+    # 2) 같은 계정의 실제 Google 로그인 (sub 를 mock 과 같게 맞춘다)
+    r = client.post(
+        "/api/v1/auth/login/google",
+        json={"provider_token": make_token(sub="legacy-sub", email="backfilled@example.com")},
+    )
+    assert r.status_code == 200, r.text
+    row = get_repository().get_user(a["user"]["id"])
+    assert row["email"] == "backfilled@example.com"
+    assert r.json()["user"]["id"] == a["user"]["id"]
+
+
+def test_login_does_not_overwrite_existing_email(fresh_auth, monkeypatch):
+    make_token = _install_fake_google_jwks(monkeypatch, _google_key())
+    from app.auth.repository import get_repository
+
+    a = _anon()
+    client.post(
+        "/api/v1/auth/link/google",
+        headers=_h(a["access_token"]),
+        json={"provider_token": make_token(sub="s-keep", email="first@example.com")},
+    )
+    client.post(
+        "/api/v1/auth/login/google",
+        json={"provider_token": make_token(sub="s-keep", email="second@example.com")},
+    )
+    assert get_repository().get_user(a["user"]["id"])["email"] == "first@example.com"
+
+
+def test_backfill_user_email_noop_without_email(fresh_auth):
+    from app.auth.repository import get_repository
+
+    a = _anon()
+    repo = get_repository()
+    assert repo.backfill_user_email(a["user"]["id"], None)["email"] is None
+    assert repo.backfill_user_email(a["user"]["id"], "")["email"] is None

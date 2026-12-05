@@ -29,7 +29,8 @@ gcloud run deploy $SERVICE `
     --platform managed `
     --project $PROJECT `
     --port 8080 `
-    --memory 512Mi `
+    --memory 1Gi `
+    --cpu-boost `
     --timeout 300 `
     --allow-unauthenticated `
     --quiet `
