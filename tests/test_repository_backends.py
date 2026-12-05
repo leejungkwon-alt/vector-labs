@@ -22,8 +22,46 @@ def repo(request, tmp_path):
         r = Repository(str(tmp_path / "t.db"))
     else:
         r = PostgresRepository(os.environ["SAJU_TEST_DATABASE_URL"])
+
+    # 테스트가 만든 사용자/구독을 추적해 종료 시 정리한다.
+    # (PG 공유 테스트 DB 에 고정 이메일/유저가 남으면 다음 실행이 깨진다)
+    created: list[str] = []
+    tg_ids: list[str] = []
+    orig_create = r.create_anonymous_user
+
+    def _tracked_create():
+        u = orig_create()
+        created.append(u["id"])
+        return u
+
+    r.create_anonymous_user = _tracked_create  # type: ignore[method-assign]
+    request.node._repo_created = created
+    request.node._repo_tg = tg_ids
+
+    def _cleanup():
+        for uid in created:
+            try:
+                r.delete_user(uid)
+            except Exception:
+                pass
+        for tg in tg_ids:
+            try:
+                r.delete_telegram_subscriber(tg)
+            except Exception:
+                pass
+        r.close()
+
     yield r
-    r.close()
+    _cleanup()
+
+
+@pytest.fixture
+def unique_email():
+    """매 호출마다 고유 이메일. 고정 주소는 PG 공유 DB 에서 unique 충돌을 만든다."""
+    def _make(tag: str = "u") -> str:
+        return f"{tag}-{uuid.uuid4().hex[:12]}@example.test"
+
+    return _make
 
 
 def test_user_profile_roundtrip(repo):
@@ -58,30 +96,32 @@ def test_social_link_conflict(repo):
         repo.link_social_identity(b, "google", subj)
 
 
-def test_social_link_stores_email(repo):
+def test_social_link_stores_email(repo, unique_email):
     """link 시 email 이 저장되고, 이후 NULL 로 덮어쓰지 않는다 (SQLite/Postgres 공통)."""
     subj = f"s-{uuid.uuid4().hex[:8]}"
+    email = unique_email("link")
     u = repo.create_anonymous_user()["id"]
-    linked = repo.link_social_identity(u, "google", subj, email="user@example.com")
-    assert linked["email"] == "user@example.com"
+    linked = repo.link_social_identity(u, "google", subj, email=email)
+    assert linked["email"] == email
     # email 없이 다시 link 해도 기존 값 유지 (COALESCE)
     again = repo.link_social_identity(u, "google", subj, email=None)
-    assert again["email"] == "user@example.com"
+    assert again["email"] == email
 
 
-def test_backfill_user_email_only_fills_empty(repo):
+def test_backfill_user_email_only_fills_empty(repo, unique_email):
     """backfill 은 비어 있는 email 만 채운다 (스키마 변경 없음)."""
     a = repo.create_anonymous_user()["id"]
     b = repo.create_anonymous_user()["id"]
     subj_a = f"s-{uuid.uuid4().hex[:8]}"
     subj_b = f"s-{uuid.uuid4().hex[:8]}"
+    keep = unique_email("keep")
     repo.link_social_identity(a, "google", subj_a)            # email 없음
-    repo.link_social_identity(b, "google", subj_b, email="keep@example.com")
+    repo.link_social_identity(b, "google", subj_b, email=keep)
 
     assert repo.backfill_user_email(a, None)["email"] is None
     assert repo.backfill_user_email(a, "")["email"] is None
-    assert repo.backfill_user_email(a, "filled@example.com")["email"] == "filled@example.com"
-    assert repo.backfill_user_email(b, "other@example.com")["email"] == "keep@example.com"
+    assert repo.backfill_user_email(a, unique_email("filled"))["email"].startswith("filled-")
+    assert repo.backfill_user_email(b, unique_email("other"))["email"] == keep
 
 
 def test_delete_user_cascades(repo):
@@ -141,10 +181,19 @@ class _FakeConn:
         # existing_columns: {(table, column)} — information_schema 조회 결과로 흉내낼 집합
         self.existing = set(existing_columns)
         self.statements = []
+        # schema_meta 해시 저장값 (None 이면 최초 기동)
+        self.stored_hash = None
 
     def execute(self, sql, params=None):
         flat = " ".join(sql.split())
         self.statements.append((flat, params))
+        if flat.startswith("CREATE TABLE IF NOT EXISTS saju_schema_meta"):
+            return _FakeCursor()
+        if flat.startswith("SELECT value FROM saju_schema_meta"):
+            return _FakeCursor([{"value": self.stored_hash}] if self.stored_hash else [])
+        if flat.startswith("INSERT INTO saju_schema_meta"):
+            self.stored_hash = params[1] if params else None
+            return _FakeCursor()
         if "information_schema.columns" in flat:
             return _FakeCursor(
                 [{"table_name": t, "column_name": c} for (t, c) in sorted(self.existing)]
@@ -227,10 +276,16 @@ def test_pg_init_schema_removes_duplicate_onetime_credits_check():
 
 
 def test_pg_init_schema_statement_count_when_up_to_date():
-    """이미 최신 스키마(=실제 재기동 대부분)일 때 문장 수: 22 → 11."""
-    conn = _run_init_schema(existing_columns=_all_expected_columns())
-    # lock(1) + CREATE TABLE(7) + 메타 조회(1) + 인덱스(1) + stripe_events(1) = 11
-    assert len(conn.statements) == 11, [s for s, _ in conn.statements]
+    """이미 최신 스키마 + 해시 일치(=실제 재기동 대부분)일 때 문장 수: 2.
+
+    (2026-12: schema_meta 해시 체크 도입으로 테이블 생성 보장 1 + 해시 조회 1)
+    """
+    repo = PostgresRepository.__new__(PostgresRepository)
+    conn = _FakeConn(_all_expected_columns())
+    conn.stored_hash = PostgresRepository._schema_fingerprint()
+    repo._pool = _FakePool(conn)
+    repo._init_schema()
+    assert len(conn.statements) == 2, [s for s, _ in conn.statements]
     assert [s for s, _ in conn.statements if s.startswith("ALTER TABLE")] == []
 
 

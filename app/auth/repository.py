@@ -18,6 +18,8 @@ SAJU_ENV=production 이고 DATABASE_URL 도, 명시적 SAJU_AUTH_DB_PATH 도 없
 PostgreSQL 백엔드에서 `%s` 로 변환한다.
 """
 import os
+import hashlib
+import logging
 import sqlite3
 import threading
 import uuid
@@ -34,6 +36,22 @@ _DEFAULT_DB_PATH = _PROJECT_ROOT / "data" / "auth.db"
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+_logger = logging.getLogger("saju.auth")
+
+
+def _log_email_conflict(where: str, provider: str | None, user_id: str) -> None:
+    """이메일 유니크 충돌로 이메일 저장을 건너뛴 사실만 남긴다.
+
+    ⚠️ 이메일 주소 값은 절대 로그에 쓰지 않는다(개인정보).
+    """
+    _logger.warning(
+        "email conflict (%s): skipped storing email for user=%s provider=%s",
+        where,
+        user_id,
+        provider or "-",
+    )
 
 # 생년월일 변경 허용 횟수 (첫 입력은 횟수에 포함하지 않음)
 MAX_DOB_CHANGES = 5
@@ -323,20 +341,27 @@ class _BaseRepository:
         """익명 → 소셜 승격. 다른 사용자가 이미 점유한 identity 면 ValueError.
 
         email 이 주어지면 저장한다(COALESCE 라서 NULL 전달 시 기존 값 유지).
+        단, email 이 **다른 계정에서 이미 사용 중**이면(users.email 유니크 위반)
+        연동 자체는 실패시키지 않고 email 을 제외하고 진행한다.
+        (운영에서 unique 인덱스가 걸려 있어도 로그인/연동이 막히지 않게 하기 위함)
         """
         existing = self.find_user_by_social(provider, subject)
         if existing is not None and existing["id"] != user_id:
             raise ValueError(
                 f"This {provider} identity is already linked to another account."
             )
+        update_sql = (
+            "UPDATE users SET social_provider = ?, social_subject = ?, "
+            "is_anonymous = 0, email = COALESCE(?, email) WHERE id = ?"
+        )
         try:
-            self._run(
-                "UPDATE users SET social_provider = ?, social_subject = ?, "
-                "is_anonymous = 0, email = COALESCE(?, email) WHERE id = ?",
-                (provider, subject, email, user_id),
-            )
+            self._run(update_sql, (provider, subject, email, user_id))
         except self._integrity_errors as e:
-            raise ValueError(f"Link failed: {e}") from e
+            if not self._is_email_conflict(e):
+                raise ValueError(f"Link failed: {e}") from e
+            # 이메일 충돌 → 이메일 없이 재시도 (연동은 성공시킨다)
+            _log_email_conflict("link_social_identity", provider, user_id)
+            self._run(update_sql, (provider, subject, None, user_id))
         return self.get_user(user_id)
 
     def backfill_user_email(self, user_id: str, email: str | None) -> dict | None:
@@ -344,14 +369,34 @@ class _BaseRepository:
 
         이미 값이 있으면 건드리지 않는다(COALESCE(?, email) 와 동일 규칙).
         스키마 변경 없이 UPDATE 한 문장만 실행한다.
+        email 이 다른 계정에서 이미 사용 중이면 백필만 건너뛴다(로그인은 계속).
         """
         if not email:
             return self.get_user(user_id)
-        self._run(
-            "UPDATE users SET email = COALESCE(NULLIF(email, ''), ?) WHERE id = ?",
-            (email, user_id),
-        )
+        try:
+            self._run(
+                "UPDATE users SET email = COALESCE(NULLIF(email, ''), ?) WHERE id = ?",
+                (email, user_id),
+            )
+        except self._integrity_errors as e:
+            if not self._is_email_conflict(e):
+                raise
+            _log_email_conflict("backfill_user_email", None, user_id)
         return self.get_user(user_id)
+
+    @staticmethod
+    def _is_email_conflict(exc: BaseException) -> bool:
+        """유니크 위반이 email 컬럼 때문인지 판별한다 (SQLite/Postgres 공통).
+
+        - SQLite: "UNIQUE constraint failed: users.email"
+        - Postgres: 'duplicate key value violates unique constraint "idx_users_email"'
+                    + DETAIL: Key (email)=(...)
+        메시지에 email 이 등장하는지로 판단하며, **로그에는 남기지 않는다**.
+        """
+        text = str(exc).lower()
+        return "email" in text and (
+            "unique" in text or "duplicate key" in text
+        )
 
     def delete_user(self, user_id: str) -> bool:
         """계정 및 연관 데이터(프로필, 애드온, 푸시 토큰, 텔레그램 구독) 삭제."""
@@ -772,29 +817,91 @@ class PostgresRepository(_BaseRepository):
         ("users", "onetime_credits", "ALTER TABLE users ADD COLUMN onetime_credits INTEGER DEFAULT 0"),
     )
 
+    # ---- 스키마 버전 체크 (콜드 스타트 최적화) ----
+    # 기동 1회 비용을 "DDL 전체 실행" → "테이블 생성 보장 1문장 + 해시 조회 1문장" 으로 줄인다.
+    # 해시는 아래 DDL 목록(_schema_fingerprint)에서 계산되므로, 목록을 바꾸면 자동으로 무효화된다.
+    _SCHEMA_META_TABLE = "saju_schema_meta"
+    _SCHEMA_META_KEY = "schema_hash"
+    _SCHEMA_META_DDL = (
+        "CREATE TABLE IF NOT EXISTS saju_schema_meta ("
+        "  key TEXT PRIMARY KEY,"
+        "  value TEXT NOT NULL,"
+        "  updated_at TEXT NOT NULL"
+        ")"
+    )
+
+    @classmethod
+    def _schema_fingerprint(cls) -> str:
+        """현재 코드가 기대하는 스키마의 SHA-256 (DDL 목록 기반)."""
+        parts = list(_SCHEMA_STATEMENTS)
+        parts += [ddl for _t, _c, ddl in cls._PG_MIGRATION_COLUMNS]
+        parts += [
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_customer "
+            "ON users(stripe_customer_id) WHERE stripe_customer_id IS NOT NULL",
+            "CREATE TABLE IF NOT EXISTS stripe_events "
+            "(id TEXT PRIMARY KEY, type TEXT NOT NULL, processed_at TEXT NOT NULL)",
+        ]
+        # 공백 차이로 해시가 흔들리지 않게 정규화한다.
+        normalized = "\n".join(" ".join(p.split()) for p in parts)
+        return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+    def _apply_full_schema(self, conn) -> None:
+        """전체 DDL 실행 (advisory lock 보유 상태에서 호출)."""
+        for stmt in _SCHEMA_STATEMENTS:
+            conn.execute(stmt)
+
+        # ---- 마이그레이션: 필요한 컬럼 존재 여부를 1회 조회로 판정 ----
+        # (예전엔 컬럼 1개당 SELECT 1회 = 18회 왕복)
+        wanted = self._PG_MIGRATION_COLUMNS
+        tables = sorted({t for t, _c, _d in wanted})
+        rows = conn.execute(
+            "SELECT table_name, column_name FROM information_schema.columns "
+            "WHERE table_schema = current_schema() AND table_name = ANY(%s)",
+            (tables,),
+        ).fetchall()
+        present = {(r["table_name"], r["column_name"]) for r in rows}
+        for table, column, ddl in wanted:
+            if (table, column) not in present:
+                conn.execute(ddl)
+
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_customer ON users(stripe_customer_id) WHERE stripe_customer_id IS NOT NULL")
+        conn.execute("CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, processed_at TEXT NOT NULL)")
+
     def _init_schema(self) -> None:
+        expected = self._schema_fingerprint()
         with self._pool.connection() as conn:
-            # 다중 인스턴스 동시 기동 시 DDL 경쟁 방지
+            # 1) 메타 테이블 존재 보장 (1문장)
+            conn.execute(self._SCHEMA_META_DDL)
+            # 2) 해시 조회 (1문장)
+            row = conn.execute(
+                f"SELECT value FROM {self._SCHEMA_META_TABLE} WHERE key = %s",
+                (self._SCHEMA_META_KEY,),
+            ).fetchone()
+            current = row["value"] if row else None
+
+            # 해시가 일치하면 나머지 DDL/메타 조회를 모두 건너뛴다 (총 2문장).
+            if current == expected:
+                return
+
+            # 다중 인스턴스 동시 기동 시 DDL 경쟁 방지.
             conn.execute("SELECT pg_advisory_xact_lock(7340301)")
-            for stmt in _SCHEMA_STATEMENTS:
-                conn.execute(stmt)
 
-            # ---- 마이그레이션: 필요한 컬럼 존재 여부를 1회 조회로 판정 ----
-            # (예전엔 컬럼 1개당 SELECT 1회 = 18회 왕복)
-            wanted = self._PG_MIGRATION_COLUMNS
-            tables = sorted({t for t, _c, _d in wanted})
-            rows = conn.execute(
-                "SELECT table_name, column_name FROM information_schema.columns "
-                "WHERE table_schema = current_schema() AND table_name = ANY(%s)",
-                (tables,),
-            ).fetchall()
-            present = {(r["table_name"], r["column_name"]) for r in rows}
-            for table, column, ddl in wanted:
-                if (table, column) not in present:
-                    conn.execute(ddl)
+            # 락을 기다리는 사이 다른 인스턴스가 먼저 완료했을 수 있으므로 다시 확인한다.
+            row = conn.execute(
+                f"SELECT value FROM {self._SCHEMA_META_TABLE} WHERE key = %s",
+                (self._SCHEMA_META_KEY,),
+            ).fetchone()
+            if row and row["value"] == expected:
+                return
 
-            conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_customer ON users(stripe_customer_id) WHERE stripe_customer_id IS NOT NULL")
-            conn.execute("CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, processed_at TEXT NOT NULL)")
+            self._apply_full_schema(conn)
+            conn.execute(
+                f"INSERT INTO {self._SCHEMA_META_TABLE} (key, value, updated_at) "
+                f"VALUES (%s, %s, %s) "
+                f"ON CONFLICT (key) DO UPDATE SET "
+                f"value = excluded.value, updated_at = excluded.updated_at",
+                (self._SCHEMA_META_KEY, expected, _now_iso()),
+            )
     def _one(self, sql, params=()):
         with self._pool.connection() as conn:
             return conn.execute(self._q(sql), params).fetchone()

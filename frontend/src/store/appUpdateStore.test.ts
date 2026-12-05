@@ -221,6 +221,44 @@ describe("requireUpgrade (426 전역 처리)", () => {
   });
 });
 
+describe("타임아웃 / fail-open", () => {
+  it("uses a 10s timeout for /app-config (cold start 여유)", async () => {
+    setOS("android");
+    process.env.EXPO_PUBLIC_API_BASE_URL = "http://api.test/api/v1";
+    useAppUpdateStore.getState().reset();
+
+    // setTimeout 에 전달된 지연시간을 캡처한다.
+    const delays: number[] = [];
+    const realSetTimeout = globalThis.setTimeout;
+    (globalThis as any).setTimeout = (fn: any, ms?: number, ...rest: any[]) => {
+      delays.push(Number(ms));
+      return (realSetTimeout as any)(fn, ms, ...rest);
+    };
+    try {
+      (globalThis as any).fetch = jest.fn(() =>
+        Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ android: null }) }),
+      );
+      await useAppUpdateStore.getState().check();
+    } finally {
+      (globalThis as any).setTimeout = realSetTimeout;
+      setOS(null);
+    }
+
+    expect(delays).toContain(10000);
+    expect(delays).not.toContain(5000);
+  });
+
+  it("stays fail-open when the request rejects on timeout", async () => {
+    setOS("android");
+    process.env.EXPO_PUBLIC_API_BASE_URL = "http://api.test/api/v1";
+    useAppUpdateStore.getState().reset();
+    (globalThis as any).fetch = jest.fn(() => Promise.reject(new Error("AbortError")));
+    expect(await useAppUpdateStore.getState().check()).toBeNull();
+    expect(useAppUpdateStore.getState().upgrade).toBeNull();
+    setOS(null);
+  });
+});
+
 describe("openStore", () => {
   it("opens the store url directly", async () => {
     const linking = { openURL: jest.fn(() => Promise.resolve()) };

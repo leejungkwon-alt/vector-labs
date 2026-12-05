@@ -26,7 +26,7 @@ interface AppUpdateState {
 }
 
 const DEFAULT_STORE_URL = "market://details?id=com.vectorlabs.gyeol";
-const DEFAULT_FETCH_TIMEOUT_MS = 5000;
+const DEFAULT_FETCH_TIMEOUT_MS = 10000; // 콜드 스타트(컨테이너 기동 + DB) 여유. 실패 시 fail-open.
 
 /** 네이티브(Android)에서만 헤더/차단을 적용한다. */
 export function isNativeAndroid(): boolean {
