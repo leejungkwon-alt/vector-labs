@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.v1.endpoints import saju, report, compatibility, daily, telegram
 from app.auth.router import router as auth_router
+from app.ops.app_version_middleware import AppVersionMiddleware
 from app.ops.logging_config import configure_logging
 from app.ops.middleware import RequestContextMiddleware
 from app.ops.env import is_production, validate_startup
@@ -27,36 +28,69 @@ async def _lifespan(_app: FastAPI):
     yield
 
 
+def _docs_urls() -> dict:
+    """운영에서는 API 스키마/문서를 닫는다 (정찰 표면 제거).
+
+    - production: /openapi.json, /docs, /redoc 비활성 (None)
+    - 그 외: FastAPI 기본값 유지
+    """
+    if is_production():
+        return {"openapi_url": None, "docs_url": None, "redoc_url": None}
+    return {}
+
+
+def _cors_settings() -> tuple[list[str], str | None]:
+    """(allow_origins, allow_origin_regex) 를 계산한다.
+
+    운영: SAJU_CORS_ORIGINS 목록만 허용. 정규식(프리뷰 와일드카드)은 쓰지 않는다.
+          목록이 비었거나 '*' 이면 기동 시 경고한다.
+    개발: 기존 동작 유지 (기본 '*', 정규식 기본값 = *.vercel.app).
+    """
+    origins = [
+        o.strip()
+        for o in os.getenv("SAJU_CORS_ORIGINS", "*").split(",")
+        if o.strip()
+    ]
+    if is_production():
+        if not origins or "*" in origins:
+            logging.getLogger("saju.security").warning(
+                "SAJU_CORS_ORIGINS is empty or '*' in production. "
+                "Set explicit origins (e.g. https://your-app.vercel.app)."
+            )
+        return origins, None
+    return origins, (os.getenv("SAJU_CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app").strip() or None)
+
+
+def _rate_limit_settings() -> dict:
+    """레이트리밋 설정 (전역 + 인증 발급 엔드포인트 전용 한도)."""
+    return {
+        "max_requests": int(os.getenv("SAJU_RATE_LIMIT_MAX", "120")),
+        "window_seconds": int(os.getenv("SAJU_RATE_LIMIT_WINDOW", "60")),
+        "auth_max_requests": int(os.getenv("SAJU_RATE_LIMIT_AUTH_MAX", "20")),
+        "auth_window_seconds": int(os.getenv("SAJU_RATE_LIMIT_AUTH_WINDOW", "60")),
+    }
+
+
 app = FastAPI(
     title="Gyeol API",
     version="1.0.0",
     description="Deterministic Four Pillars engine for Gyeol (Read the grain of your life).",
     lifespan=_lifespan,
+    **_docs_urls(),
 )
 
 # Starlette: 마지막에 add 한 미들웨어가 가장 바깥(outermost).
 # 요청 흐름: CORS -> RequestContext -> RateLimit -> 라우터
 # (그래서 429/500 응답에도 CORS 헤더가 붙는다.)
-app.add_middleware(
-    RateLimitMiddleware,
-    max_requests=int(os.getenv("SAJU_RATE_LIMIT_MAX", "120")),
-    window_seconds=int(os.getenv("SAJU_RATE_LIMIT_WINDOW", "60")),
-)
+app.add_middleware(RateLimitMiddleware, **_rate_limit_settings())
 
 app.add_middleware(RequestContextMiddleware)
 
-_cors_origins = [
-    o.strip()
-    for o in os.getenv("SAJU_CORS_ORIGINS", "*").split(",")
-    if o.strip()
-]
-if "*" in _cors_origins and is_production():
-    logging.getLogger("saju.security").warning(
-        "SAJU_CORS_ORIGINS=* in production. Set explicit origins."
-    )
+# 최소 앱 버전 게이트 (Android 전용, 헤더 없으면 통과).
+# RateLimit 바깥(먼저 add 된 것이 innermost)에 두어 426 응답에도 CORS 헤더가 붙는다.
+app.add_middleware(AppVersionMiddleware)
 
-# 미리보기 배포(*.vercel.app) 허용 정규식. 빈 문자열이면 비활성화.
-_cors_regex = os.getenv("SAJU_CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app").strip() or None
+_cors_origins, _cors_regex = _cors_settings()
 
 app.add_middleware(
     CORSMiddleware,
@@ -77,6 +111,9 @@ app.include_router(telegram.router, prefix="/api/v1/telegram", tags=["Telegram"]
 
 from app.api.v1.endpoints import billing
 app.include_router(billing.router, prefix="/api/v1/billing", tags=["billing"])
+
+from app.api.v1.endpoints import app_config
+app.include_router(app_config.router, prefix="/api/v1", tags=["app"])
 
 @app.get("/")
 def root():

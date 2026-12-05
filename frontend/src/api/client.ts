@@ -11,6 +11,8 @@ import type {
   Purchase,
 } from "../../types";
 import { Platform } from "react-native";
+import Constants from "expo-constants";
+import { useAppUpdateStore } from "../store/appUpdateStore";
 
 
 const BASE_URL: string = (() => {
@@ -34,9 +36,31 @@ export function setAuthToken(t: string | null) {
   _token = t;
 }
 
+/**
+ * 네이티브(Android) 앱 요청에만 붙이는 버전 헤더.
+ * 웹/텔레그램 미니앱은 보내지 않는다(서버 게이트 대상 아님).
+ */
+export function appVersionHeaders(
+  platform: string = Platform.OS,
+  version: string | null = appVersionString(),
+): Record<string, string> {
+  if (platform !== "android" || !version) return {};
+  return { "X-App-Platform": "android", "X-App-Version": version };
+}
+
+function appVersionString(): string | null {
+  const v =
+    (Constants as any)?.expoConfig?.version ??
+    (Constants as any)?.manifest2?.extra?.expoClient?.version ??
+    (Constants as any)?.manifest?.version;
+  return typeof v === "string" && v.trim() ? v.trim() : null;
+}
+
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 30000): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
+    // 네이티브 Android 에서만 버전 헤더를 붙인다(웹/미니앱은 빈 객체).
+    ...appVersionHeaders(),
     ...(init.headers as Record<string, string> | undefined),
   };
   if (_token) headers["Authorization"] = `Bearer ${_token}`;
@@ -63,6 +87,18 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 3000
     }
 
     if (!res.ok) {
+      // 426 Upgrade Required → 강제 업데이트 화면으로 전환(재시도 금지).
+      if (res.status === 426) {
+        try {
+          useAppUpdateStore.getState().requireUpgrade({
+            min_version: body?.min_version,
+            latest_version: body?.latest_version,
+            store_url: body?.store_url,
+          });
+        } catch {
+          // 상태 스토어 접근 실패는 요청 실패로만 처리
+        }
+      }
       throw new ApiError(res.status, extractDetail(body, res.status));
     }
     return body as T;
@@ -92,6 +128,8 @@ function extractDetail(body: any, status: number): string {
 
 export const api = {
   anonymous: () => request<AuthResponse>("/auth/anonymous", { method: "POST" }),
+  // 최소 앱 버전 정책(공개). 앱 시작 시 계정 발급보다 먼저 호출한다.
+  appConfig: () => request<{ android: any }>("/app-config"),
   createStarsInvoice: () => request<{ invoice_link: string }>("/billing/stars/invoice", { method: "POST" }),
   createStarsInvoiceOnetime: () => request<{ invoice_link: string }>("/billing/stars/invoice/onetime", { method: "POST" }),
   me: () => request<{ user: AuthResponse["user"] }>("/auth/me"),

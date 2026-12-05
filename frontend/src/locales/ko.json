@@ -407,5 +407,12 @@
     "contrastCtaBody": "MBTI를 입력하면 이 기질과 나란히 비교해 드려요",
     "contrastCtaButton": "MBTI 입력하기",
     "disclaimer": "재미로 보는 해석이에요. 검사가 아니고, 맞고 틀린 답도 없어요. 나를 이해하는 작은 힌트로 가볍게 읽어 주세요."
+  },
+  "appUpdate": {
+    "title": "업데이트가 필요합니다",
+    "body": "더 나은 이용을 위해 앱을 최신 버전으로 업데이트해 주세요.",
+    "minVersion": "필요한 버전: {version} 이상",
+    "cta": "스토어에서 업데이트",
+    "openFailed": "스토어를 열 수 없습니다. Play 스토어에서 '결'을 검색해 업데이트해 주세요."
   }
 }

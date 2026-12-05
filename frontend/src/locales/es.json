@@ -407,5 +407,12 @@
     "contrastCtaBody": "Añade tu MBTI para compararlo lado a lado con este temperamento",
     "contrastCtaButton": "Añadir mi MBTI",
     "disclaimer": "Es una lectura para disfrutar, no una prueba. No hay respuestas correctas ni incorrectas; tómala como una pequeña pista para conocerte mejor."
+  },
+  "appUpdate": {
+    "title": "Se requiere actualización",
+    "body": "Actualiza la app a la última versión para seguir usando Gyeol.",
+    "minVersion": "Versión requerida: {version} o superior",
+    "cta": "Actualizar en la tienda",
+    "openFailed": "No se pudo abrir la tienda. Busca \"Gyeol\" en Play Store para actualizar."
   }
 }

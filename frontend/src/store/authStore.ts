@@ -200,8 +200,11 @@ async function getGoogleIdToken(): Promise<string> {
 }
 
 async function getKakaoAccessToken(): Promise<string> {
+  // ⚠️ 카카오 로그인은 현재 비활성(SocialLoginModal 의 ENABLE_KAKAO_LOGIN=false).
+  //    client_secret 은 **서버 전용** 값이라 EXPO_PUBLIC_* 으로 두면 앱 번들에 그대로
+  //    인라인되어 유출된다. 따라서 여기서는 참조하지 않는다.
+  //    다시 켤 때는 토큰 교환을 백엔드로 옮기고, 프론트는 인가 code 만 전달해야 한다.
   const clientId = process.env.EXPO_PUBLIC_KAKAO_CLIENT_ID;
-  const clientSecret = process.env.EXPO_PUBLIC_KAKAO_CLIENT_SECRET;
   if (!clientId) {
     throw new Error('EXPO_PUBLIC_KAKAO_CLIENT_ID is not set');
   }
@@ -225,7 +228,7 @@ async function getKakaoAccessToken(): Promise<string> {
       clientId,
       code: result.params.code,
       redirectUri,
-      extraParams: clientSecret ? { client_secret: clientSecret } : {},
+      // client_secret 은 서버에서만 다룬다(프론트 번들 노출 금지).
     },
     discovery,
   );

@@ -10,6 +10,8 @@ import { View, ActivityIndicator, StyleSheet, Platform } from "react-native";
 import { useAuthStore } from "@/store/authStore";
 import { useProfileStore } from "@/store/profileStore";
 import { useLanguageStore } from "@/store/languageStore";
+import { useAppUpdateStore } from "@/store/appUpdateStore";
+import { AppUpdateGate } from "@/components/AppUpdateGate";
 import { colors } from "@/theme";
 
 // [TMA] 텔레그램 SDK 로드 (웹 브라우저에서만 실행되도록 변경)
@@ -67,6 +69,15 @@ export default function RootLayout() {
 
     async function prepare() {
       try {
+        // 🔒 강제 업데이트: 계정 발급(bootstrap)보다 **먼저** 서버 정책을 확인한다.
+        //    실패/타임아웃/응답 이상이면 check() 가 null 을 돌려주고 정상 진행(fail-open).
+        const blocked = await useAppUpdateStore.getState().check();
+        if (blocked) {
+          // 차단: 계정 발급·프로필 로드 등 어떤 API 호출도 하지 않는다.
+          // 스플래시를 내려 차단 화면이 보이게 한다.
+          SplashScreen.hideAsync().catch(() => {});
+          return;
+        }
         await bootstrap();
         await Promise.all([loadLang(), loadProfile()]);
       } catch (e) {
@@ -78,6 +89,16 @@ export default function RootLayout() {
     }
     prepare();
   }, [bootstrap, loadProfile, loadLang]);
+
+  // 업데이트가 필요하면 전체 화면 차단(다른 화면 렌더 금지).
+  const upgrade = useAppUpdateStore((s) => s.upgrade);
+  if (upgrade && Platform.OS === "android") {
+    return (
+      <SafeAreaProvider>
+        <AppUpdateGate />
+      </SafeAreaProvider>
+    );
+  }
 
   if (!appReady) {
     return (

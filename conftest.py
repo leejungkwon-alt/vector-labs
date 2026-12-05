@@ -9,6 +9,11 @@ import os
 os.environ["SAJU_ENV"] = "development"
 os.environ["SAJU_RATE_LIMIT_MAX"] = "10000"
 os.environ["SAJU_RATE_LIMIT_WINDOW"] = "60"
+# 인증 발급 전용 한도도 테스트에서는 사실상 비활성화한다.
+# (기본값 20/분은 스위트 전체의 /auth/anonymous 호출을 누적시켜 429 를 만든다.
+#  전용 한도 자체는 tests/test_rate_limit_auth_paths.py 가 앱을 따로 만들어 검증한다.)
+os.environ["SAJU_RATE_LIMIT_AUTH_MAX"] = "10000"
+os.environ["SAJU_RATE_LIMIT_AUTH_WINDOW"] = "60"
 
 # 테스트는 항상 SQLite 로 격리. PostgreSQL 백엔드 테스트는 SAJU_TEST_DATABASE_URL 로 명시 실행.
 os.environ.pop("SAJU_DATABASE_URL", None)

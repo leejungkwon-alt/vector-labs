@@ -407,5 +407,12 @@
     "contrastCtaBody": "输入MBTI后，可以与这份气质并排对照",
     "contrastCtaButton": "输入我的MBTI",
     "disclaimer": "这是一份轻松的参考解读，不是测试，也没有对错之分。把它当作了解自己的一个小提示，放松阅读就好。"
+  },
+  "appUpdate": {
+    "title": "需要更新",
+    "body": "为获得更好的体验，请将应用更新到最新版本。",
+    "minVersion": "所需版本: {version} 及以上",
+    "cta": "前往商店更新",
+    "openFailed": "无法打开商店。请在 Play 商店中搜索「Gyeol」进行更新。"
   }
 }

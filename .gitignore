@@ -137,6 +137,8 @@ review_export_old_*/
 # Test outputs (local only)
 test_stevejobs_*.json
 test_*.py
+# ⚠️ 실제 테스트 스위트는 반드시 추적한다(위 test_*.py 는 루트의 일회성 스크립트용)
+!tests/test_*.py
 verify_*.py
 manual_*.py
 

@@ -407,5 +407,12 @@
     "contrastCtaBody": "Add your MBTI to compare it side by side with this nature",
     "contrastCtaButton": "Add my MBTI",
     "disclaimer": "This is a lighthearted read, not a test. There are no right or wrong answers, so take it as a gentle clue to understanding yourself."
+  },
+  "appUpdate": {
+    "title": "Update required",
+    "body": "Please update the app to the latest version to continue.",
+    "minVersion": "Required version: {version} or later",
+    "cta": "Update in store",
+    "openFailed": "Couldn't open the store. Please search for \"Gyeol\" in Play Store to update."
   }
 }
