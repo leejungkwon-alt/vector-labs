@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { 
   View, 
@@ -16,7 +16,7 @@ import { useLanguageStore } from "@/store/languageStore";
 import { formatPickerDate, formatPickerTime, useT } from "@/i18n";
 import { captureRef } from "react-native-view-shot";
 import * as Sharing from "expo-sharing";
-import { DateTimeField } from "@/components/DateTimeField";
+import { DateTimeField, guardTimeSelection } from "@/components/DateTimeField";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { api, ApiError } from "@/api/client";
@@ -100,6 +100,12 @@ export default function CompatibilityScreen() {
   const [partnerDate, setPartnerDate] = useState(new Date(1995, 9, 24));
   const [partnerTime, setPartnerTime] = useState(new Date(2000, 0, 1, 12, 0));
   const [unknownTime, setUnknownTime] = useState(true);
+  // 웹 시/분 <select> 에서 시·분을 모두 골랐는지 (DateTimeField.onComplete 가 알려 줌).
+  //  partnerTime 이 바뀌면(사용자 선택) 선택된 것으로 갱신한다.
+  const [timeSelected, setTimeSelected] = useState(false);
+  useEffect(() => {
+    if (!unknownTime) setTimeSelected(true);
+  }, [partnerTime]);
   
   const [city, setCity] = useState("seoul");
   const [showCityModal, setShowCityModal] = useState(false);
@@ -170,6 +176,9 @@ export default function CompatibilityScreen() {
 
   const handleCalculate = async () => {
     if (!myProfile) return;
+    // 웹 시/분 <select>: 시·분을 둘 다 고르기 전에는 진행하지 않는다.
+    // ("시간을 몰라요"가 켜져 있으면 기존처럼 noon 으로 계산한다. partnerTime 기본값(12:00)은 선택 완료가 아니다.)
+    if (!guardTimeSelection(timeSelected, unknownTime, t("datePicker.timeIncomplete"))) return;
     setIsCalculated(true);
     await refetch();
   };
@@ -403,6 +412,7 @@ export default function CompatibilityScreen() {
         mode="time"
         value={partnerTime}
         onChange={setPartnerTime}
+        onComplete={setTimeSelected}
         disabled={unknownTime}
         displayText={unknownTime ? t("compatibility.timeUnknown") : formatPickerTime(partnerTime)}
         style={[styles.inputBtn, unknownTime && { backgroundColor: colors.bgMuted }]}

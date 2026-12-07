@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProfileStore } from "@/store/profileStore";
 import { useLanguageStore } from "@/store/languageStore";
 import { useT, formatPickerDate, formatPickerTime } from "@/i18n";
-import { DateTimeField } from "@/components/DateTimeField";
+import { DateTimeField, guardTimeSelection } from "@/components/DateTimeField";
 import { CityPickerModal, CUSTOM_CITY_KEY } from "@/components/CityPickerModal";
 import { TimezonePickerModal } from "@/components/TimezonePickerModal";
 import { CITY_LIST } from "@/constants/cities";
@@ -76,6 +76,12 @@ export default function BirthInput() {
   const [birthDate, setBirthDate] = useState(new Date(1990, 0, 1));
   const [birthTime, setBirthTime] = useState(new Date(2000, 0, 1, 12, 0));
   const [unknownTime, setUnknownTime] = useState(false);
+  // 웹 시/분 <select> 에서 시·분을 모두 골랐는지 (DateTimeField.onComplete 가 알려 줌).
+  //  프로필 프리필 등으로 이미 값이 바뀌면(onChange) 선택된 것으로 갱신한다.
+  const [timeSelected, setTimeSelected] = useState(false);
+  useEffect(() => {
+    if (!unknownTime) setTimeSelected(true);
+  }, [birthTime]);
   
   const [city, setCity] = useState("seoul");
   const [showCityModal, setShowCityModal] = useState(false);
@@ -174,6 +180,11 @@ export default function BirthInput() {
 
   const handleNext = async () => {
     try {
+      // 웹 시/분 <select>: 시·분을 둘 다 고르기 전에는 진행하지 않는다.
+      // (웹은 선택 전 빈칸인데, 저장 로직은 화면 Date 값을 써서 기본 시/분이 조용히 저장되던 문제 방지.
+      //  "시간을 몰라요"가 켜져 있으면 이 검증을 건너뛰고 기존처럼 noon + null 로 저장한다.)
+      if (!guardTimeSelection(timeSelected, unknownTime, t("datePicker.timeIncomplete"))) return;
+
       const yyyy = birthDate.getFullYear();
       const mm = String(birthDate.getMonth() + 1).padStart(2, "0");
       const dd = String(birthDate.getDate()).padStart(2, "0");
@@ -280,6 +291,7 @@ export default function BirthInput() {
         mode="time"
         value={birthTime}
         onChange={setBirthTime}
+        onComplete={setTimeSelected}
         disabled={unknownTime}
         displayText={unknownTime ? t("birthInput.timeUnknown") : formatPickerTime(birthTime)}
         style={styles.inputBtn}

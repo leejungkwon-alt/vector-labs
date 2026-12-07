@@ -13,6 +13,37 @@ import type { Purchase } from "../../types";
 import { SocialLoginModal } from "@/components/SocialLoginModal";
 import { PaymentModal } from "@/components/PaymentModal";
 
+// ---- 결제 채널 판별 ----
+// 구글 플레이 구독 상품 ID / 패키지명 (Play Console 등록값)
+const PLAY_SUB_SKU = "gyeol_premium_monthly";
+const PLAY_PACKAGE = "com.vectorlabs.gyeol";
+// 구글 플레이 구독은 서버에서 취소할 수 없어 사용자가 Play 스토어의 구독 관리 화면에서 직접 해지/변경해야 한다.
+const PLAY_SUBSCRIPTIONS_URL =
+  `https://play.google.com/store/account/subscriptions?sku=${PLAY_SUB_SKU}&package=${PLAY_PACKAGE}`;
+
+// 구매 내역(purchases) 한 건이 어느 채널 결제인지 분류한다.
+// 표시 문구(productDetails)와 구독 관리 버튼이 **같은 기준**을 쓰도록 이 함수 하나로 모은다.
+//  - platform: google_play/telegram/lemon_squeezy ... (과거 데이터는 android/play 일 수도 있음)
+//  - product_id: 지급 경로가 기록한 상품 ID (gyeol_premium_monthly, stars_sub, lemon_sub ...)
+export type PurchaseChannel = "google" | "telegram" | "web";
+
+export function purchaseChannel(item: { platform?: string | null; product_id?: string | null }): PurchaseChannel {
+  const plat = (item.platform || "").toLowerCase();
+  const pid = (item.product_id || "").toLowerCase();
+  // 과거 데이터 호환: 구글 상품 ID로도 구글 채널을 인식한다.
+  if (/google|android|play/.test(plat) || pid === PLAY_SUB_SKU || pid === "gyeol_onetime_credit") return "google";
+  if (/telegram|stars/.test(plat) || pid.startsWith("stars_")) return "telegram";
+  return "web";
+}
+
+// 구매 내역상 구글 **구독**(gyeol_premium_monthly) 결제가 있는지.
+// 구글 1회권(gyeol_onetime_credit)만 있는 사용자는 구글 구독자로 보지 않는다.
+export function hasGoogleSubscription(purchases: Array<{ platform?: string | null; product_id?: string | null }>): boolean {
+  return purchases.some(
+    (p) => purchaseChannel(p) === "google" && (p.product_id || "").toLowerCase() === PLAY_SUB_SKU,
+  );
+}
+
 export default function SettingsScreen() {
   const user = useAuthStore((s) => s.user);
   const t = useT();
@@ -26,6 +57,8 @@ export default function SettingsScreen() {
   // 텔레그램 로그인 버튼 중복 클릭 가드 (동시 2회 요청 시 서버에 계정이 2개 생길 수 있음)
   const [isTgLoginLoading, setIsTgLoginLoading] = useState(false);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
+  // 구매 내역을 서버에서 한 번이라도 받았는지 (구독 관리 버튼이 로드 전 클릭에 대비)
+  const [purchasesLoaded, setPurchasesLoaded] = useState(false);
   const [unlockedYears, setUnlockedYears] = useState<number[]>([]); // 1회권으로 열린 리포트 연도
   const yearUnlocked = unlockedYears.includes(new Date().getFullYear());
   const [upgradeAfterLogin, setUpgradeAfterLogin] = useState(false); // 로그인 후 결제창 띄울지 여부
@@ -36,14 +69,17 @@ export default function SettingsScreen() {
 
   // 구매 내역 한 줄의 표시 문구를 만든다: "상품명(결제 채널)"
   // - 상품 종류: item.kind 우선, 없으면 product_id로 추정 (예전 데이터의 google_sub, lemon_onetime 포함)
-  // - 결제 채널: platform 기준 (google_play/android → 앱, telegram → 텔레그램, 그 외 → 웹)
+  // - 결제 채널: purchaseChannel() (platform 기준, google_play/android → 앱, telegram → 텔레그램, 그 외 → 웹)
+  //   → 구독 관리 버튼도 같은 기준을 쓰므로 표시와 동작이 어긋나지 않는다.
   const productDetails = (item: Purchase) => {
     const pid = (item.product_id || "").toLowerCase();
-    const plat = (item.platform || "").toLowerCase();
 
-    let channelKey = "settings.purchaseChannelWeb";
-    if (/google|android|play/.test(plat)) channelKey = "settings.purchaseChannelApp";
-    else if (/telegram|stars/.test(plat)) channelKey = "settings.purchaseChannelTelegram";
+    const channel = purchaseChannel(item);
+    const channelKey = channel === "google"
+      ? "settings.purchaseChannelApp"
+      : channel === "telegram"
+        ? "settings.purchaseChannelTelegram"
+        : "settings.purchaseChannelWeb";
 
     let nameKey: string | null = null;
     // 1회권은 크레딧 모델로 단일화됨: 실제 product_id(lemon_onetime / gyeol_onetime_credit)로만 분류한다.
@@ -95,6 +131,7 @@ export default function SettingsScreen() {
         if (res && res.purchases) setPurchases(res.purchases);
         const years = (res as any)?.unlocked_years;
         setUnlockedYears(Array.isArray(years) ? years.map(Number) : []);
+        setPurchasesLoaded(true);
       }).catch((e) => console.warn("Failed to load purchases", e));
     }, [user])
   );
@@ -130,7 +167,9 @@ export default function SettingsScreen() {
       }
       setIsTgSubscribed(!isTgSubscribed);
     } catch (e: any) {
-      alert(e.message);
+      // 서버/네트워크 오류는 이미 i18n 문구로 만들었고, 원문은 콘솔에만 남긴다.
+      console.warn("Failed to toggle telegram subscription", e);
+      alert(e?.message || t("settings.telegramPushError"));
     } finally {
       setIsTgLoading(false);
     }
@@ -159,7 +198,9 @@ export default function SettingsScreen() {
           router.replace("/");
         }
       } catch (e: any) {
-        const msg = e?.message || t("settings.logoutFail");
+        // 원문(e.message)은 콘솔에만 남기고 사용자에게는 다국어 문구로 안내한다.
+        console.warn("Failed to sign out", e);
+        const msg = t("settings.logoutFail");
         if (Platform.OS === "web") alert(msg);
         else Alert.alert(t("common.notice"), msg);
       }
@@ -187,7 +228,9 @@ export default function SettingsScreen() {
         await signOut();
         router.replace("/");
       } catch (e: any) {
-        const msg = e?.detail || t("settings.deleteAccountFail");
+        // 서버의 영어 detail 원문은 사용자에게 보여 주지 않는다(콘솔에만 남김).
+        console.warn("Failed to delete account", e);
+        const msg = t("settings.deleteAccountFail");
         if (Platform.OS === "web") alert(msg);
         else Alert.alert(t("common.notice"), msg);
       }
@@ -204,6 +247,41 @@ export default function SettingsScreen() {
   };
 
   const handleManageSubscription = async () => {
+    // 구매 내역이 아직 로드되지 않았을 수 있으므로 먼저 보장한다.
+    // (로드 전에는 구글 구독자가 서버 404를 받아 "구독 없음"으로 잘못 안내된다.)
+    let list = purchases;
+    if (!purchasesLoaded) {
+      try {
+        const fresh = await api.getPurchases();
+        if (fresh && Array.isArray(fresh.purchases)) {
+          list = fresh.purchases;
+          setPurchases(fresh.purchases);
+        }
+      } catch (e) {
+        // 조회 실패 시 화면에 있던 목록(비어 있을 수 있음)으로 계속 진행한다.
+        console.warn("Failed to load purchases", e);
+      } finally {
+        setPurchasesLoaded(true);
+      }
+    }
+
+    // 1) 구글 플레이 구독자: 서버(/billing/portal)는 Lemon Squeezy 포털 기준이라 구글 구독은 열 수 없다.
+    //    Play 스토어의 구독 관리 화면을 직접 연다. (시작일/갱신일/해지는 Play에서만 가능)
+    if (hasGoogleSubscription(list)) {
+      try {
+        if (Platform.OS === "web") {
+          window.location.href = PLAY_SUBSCRIPTIONS_URL;
+        } else {
+          await Linking.openURL(PLAY_SUBSCRIPTIONS_URL);
+        }
+      } catch (e) {
+        console.warn("Failed to open Play subscriptions", e);
+        alert(t("settings.subscriptionPortalFail"));
+      }
+      return;
+    }
+
+    // 2) 그 외(웹/텔레그램 등)는 기존 동작 유지: 서버가 채널에 맞는 URL(또는 telegram 안내)을 돌려준다.
     try {
       const res = await api.getPortalUrl();
       if (res?.provider === "telegram") {
@@ -212,6 +290,7 @@ export default function SettingsScreen() {
         return;
       }
       if (!res?.url) {
+        // 서버가 "구독 없음"을 의미하는 응답을 준 경우
         alert(t("settings.subscriptionNotFound"));
         return;
       }
@@ -221,7 +300,17 @@ export default function SettingsScreen() {
         await Linking.openURL(res.url);
       }
     } catch (e: any) {
-      alert(e?.detail || t("settings.subscriptionPortalFail"));
+      // 서버의 영어 detail 원문은 사용자에게 보여 주지 않는다(콘솔에만 남김).
+      console.warn("Failed to open subscription portal", e);
+      const status = Number(e?.status);
+      // 404 = 연결된 구독 없음(1회권 등) / 0·408 = 네트워크·타임아웃 / 5xx = 서버 오류
+      const key =
+        status === 404
+          ? "settings.subscriptionNotFound"
+          : status === 0 || status === 408
+            ? "settings.subscriptionNetworkFail"
+            : "settings.subscriptionServerFail";
+      alert(t(key));
     }
   };
 
@@ -322,7 +411,9 @@ export default function SettingsScreen() {
                   // 유저 정보만 새로고침한다.
                   await refreshUser();
                 } catch (e: any) {
-                  alert(e.message);
+                  // 원문은 콘솔에만 남기고 사용자에게는 다국어 문구로 안내한다.
+                  console.warn("Telegram login failed", e);
+                  alert(t("settings.telegramLoginFail"));
                 } finally {
                   setIsTgLoginLoading(false);
                 }
