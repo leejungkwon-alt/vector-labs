@@ -364,11 +364,11 @@
     "daySuffix": "",
     "hour": "Hour",
     "minute": "Minute",
-    "hourUnit": "h",
-    "minuteUnit": "m",
-    "hourPlaceholder": "Select hour",
-    "minutePlaceholder": "Select minute",
-    "timeIncomplete": "Please select both hour and minute. If you don't know, turn on \"Unknown time\"."
+    "timeIncomplete": "Please select both hour and minute. If you don't know, turn on \"Unknown time\".",
+    "timePlaceholder": "Please select your birth time",
+    "timeTitle": "Select Birth Time",
+    "hourSuffix": "h",
+    "minuteSuffix": "m"
   },
   "splash": {
     "brand": "결",

@@ -76,12 +76,10 @@ export default function BirthInput() {
   const [birthDate, setBirthDate] = useState(new Date(1990, 0, 1));
   const [birthTime, setBirthTime] = useState(new Date(2000, 0, 1, 12, 0));
   const [unknownTime, setUnknownTime] = useState(false);
-  // 웹 시/분 <select> 에서 시·분을 모두 골랐는지 (DateTimeField.onComplete 가 알려 줌).
-  //  프로필 프리필 등으로 이미 값이 바뀌면(onChange) 선택된 것으로 갱신한다.
+  // 시간 확정 여부(DateTimeField.onComplete / 프리필이 알려 줌). 저장 직전 검증에 쓰인다.
   const [timeSelected, setTimeSelected] = useState(false);
-  useEffect(() => {
-    if (!unknownTime) setTimeSelected(true);
-  }, [birthTime]);
+  // 저장된 birth_time(프로필 프리필). 값 비교로 프리필을 추론하지 않도록 명시적으로 넘긴다.
+  const savedBirthTime = typeof profile?.birth_time === "string" ? profile.birth_time : null;
   
   const [city, setCity] = useState("seoul");
   const [showCityModal, setShowCityModal] = useState(false);
@@ -292,6 +290,7 @@ export default function BirthInput() {
         value={birthTime}
         onChange={setBirthTime}
         onComplete={setTimeSelected}
+        prefillHint={savedBirthTime}
         disabled={unknownTime}
         displayText={unknownTime ? t("birthInput.timeUnknown") : formatPickerTime(birthTime)}
         style={styles.inputBtn}

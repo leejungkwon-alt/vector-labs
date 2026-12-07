@@ -364,11 +364,11 @@
     "daySuffix": "일",
     "hour": "시",
     "minute": "분",
-    "hourUnit": "시",
-    "minuteUnit": "분",
-    "hourPlaceholder": "시 선택",
-    "minutePlaceholder": "분 선택",
-    "timeIncomplete": "시와 분을 모두 골라 주세요. 모르면 '시간을 몰라요'를 켜 주세요."
+    "timeIncomplete": "시와 분을 모두 골라 주세요. 모르면 '시간을 몰라요'를 켜 주세요.",
+    "timePlaceholder": "출생 시간을 선택해 주세요",
+    "timeTitle": "출생 시간 선택",
+    "hourSuffix": "시",
+    "minuteSuffix": "분"
   },
   "splash": {
     "brand": "결",

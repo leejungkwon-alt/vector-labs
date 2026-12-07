@@ -5,6 +5,7 @@ import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/dat
 
 // 👇 커스텀 휠 피커 추가
 import BirthDateWheelPicker from "./BirthDateWheelPicker";
+import BirthTimeSheet from "./BirthTimeSheet";
 import { useT } from "@/i18n";
 
 type Props = {
@@ -17,6 +18,11 @@ type Props = {
   textStyle?: StyleProp<TextStyle>;
   /** 시간(time) 입력에서 "시·분이 모두 선택됐는지"를 부모에 알려 준다(웹 select 전용). */
   onComplete?: (complete: boolean) => void;
+  /**
+   * 저장된 birth_time("HH:MM[:SS]"). 넘어오면 **처음부터 확정된 값**으로 표시한다(프로필 프리필).
+   *  값 비교로 프리필을 추론하지 않기 위해 명시적으로 받는다(null/undefined = 미확정).
+   */
+  prefillHint?: string | null;
 };
 
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
@@ -24,9 +30,23 @@ const dateStr = (d: Date) => `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)
 const timeStr = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const MIN_DATE = "1900-01-01";
 
-// 웹 시(0~23)·분(0~59) 목록. "다음"을 누르기 전까지는 강제로 00:00 을 채우지 않는다.
+// 웹 시(0~23)·분(0~59) 목록. "다음"을 누르기 전에는 강제로 00:00 을 채우지 않는다.
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = Array.from({ length: 60 }, (_, i) => i);
+
+/**
+ * 시트 "확인" 규칙(순수 함수): 시·분이 **둘 다** 선택됐을 때만 확정값을 돌려준다.
+ * 하나라도 비었으면 null → 시트는 닫히지 않고 datePicker.timeIncomplete 안내를 보여 준다.
+ */
+export function parseTimeSheetValue(
+  hour: number | null,
+  minute: number | null,
+): { hour: number; minute: number } | null {
+  if (hour === null || minute === null) return null;
+  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return null;
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  return { hour, minute };
+}
 
 // 시간 입력의 "선택 완료" 상태
 //  - 웹: 시/분 <select> 를 **둘 다 고른 뒤**에만 완료로 본다(선택 전은 미완료).
@@ -59,137 +79,97 @@ export function guardTimeSelection(
 }
 
 /**
- * 웹 시간 입력: 보이는 `시`/`분` <select> 두 개.
- * - 네이티브는 DateTimePicker 를 그대로 쓰고, 이 컴포넌트는 Platform.OS === "web" 에서만 쓰인다.
- * - 둘 중 하나만 고른 상태에서 호출부로 넘기지 않는다(onChange 는 둘 다 골랐을 때만 호출).
+ * 시트 "확인" 시점의 상태 변화(순수 함수). React 상태에 의존하지 않고 규칙만 검증할 수 있게 분리한다.
+ *  - 둘 다 선택됨: 값 확정(confirmed=true) + onChange(Date) + 시트 닫힘
+ *  - 하나라도 빔: 확정하지 않고 시트 유지 + timeIncomplete 안내
  */
+export function applyTimeSheetConfirm(
+  hour: number | null,
+  minute: number | null,
+): { confirmed: boolean; next: Date | null; keepOpen: boolean } {
+  const value = parseTimeSheetValue(hour, minute);
+  if (!value) return { confirmed: false, next: null, keepOpen: true };
+  return { confirmed: true, next: new Date(2000, 0, 1, value.hour, value.minute), keepOpen: false };
+}
+
+/** 필드 표시 문구: 확정이면 "HH:MM", 미확정이면 안내 문구(placeholder). */
+export function isTimeFieldConfirmedText(confirmed: boolean, value: Date, placeholder: string): string {
+  return confirmed ? `${pad(value.getHours())}:${pad(value.getMinutes())}` : placeholder;
+}
+
+/**
+ * 웹 시간 입력: 날짜(date) 분기와 같은 "한 칸 필드 + 바닥 시트" 방식.
+ * - 필드: 아직 확정하지 않았으면 안내 문구, 확정(프리필/시트 확인)이면 "HH:MM" 표시.
+ * - 확정 상태는 **값 비교로 추론하지 않는다**. 시트 "확인"에서 onChange 를 부를 때 confirmed=true 로 세팅한다.
+ *   (12:00 을 직접 확정해도 placeholder 로 되돌아가지 않는다)
+ * - 초기 프리필(birth_time 이 있는 프로필)은 "확정"으로 시작한다.
+ */
+const HOUR_MINUTE_RE = /^\d{1,2}:\d{1,2}/;
+
 function WebTimeField({
-  value, onChange, displayText, disabled, style, textStyle, onComplete,
+  value, onChange, disabled, style, textStyle, onComplete, prefillHint,
 }: {
   value: Date;
   onChange: (next: Date) => void;
-  displayText: string;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   onComplete?: (complete: boolean) => void;
+  prefillHint?: string | null;
 }) {
   const t = useT();
-  const [hour, setHour] = useState<number | null>(null);
-  const [minute, setMinute] = useState<number | null>(null);
+  const [showSheet, setShowSheet] = useState(false);
+  // 초기값(birth_time 프리필)만 확정으로 취급한다. 앱 화면 기본값 Date 는 "미확정".
+  const [confirmed, setConfirmed] = useState<boolean>(() => HOUR_MINUTE_RE.test(prefillHint ?? ""));
 
-  // 화면 상태(value)가 바깥에서 바뀌면(프로필 프리필 등) 표시값도 그대로 따라간다.
-  // 마운트 시에는 부모 기본값(12:00)을 그대로 쓰지 않고 **빈 선택**으로 시작한다.
+  // 확정 상태를 부모에 알린다(미확정이면 저장 직전 검증에서 차단).
   useEffect(() => {
-    setHour((prev) => (prev === null ? null : value.getHours()));
-  }, [value]);
-  useEffect(() => {
-    setMinute((prev) => (prev === null ? null : value.getMinutes()));
-  }, [value]);
-
-  // 둘 다 골랐을 때만 onChange. (시만/분만 고른 상태는 화면 상태를 바꾸지 않는다)
-  useEffect(() => {
-    if (hour === null || minute === null) return;
-    if (hour === value.getHours() && minute === value.getMinutes()) return;
-    onChange(new Date(value.getFullYear(), value.getMonth(), value.getDate(), hour, minute, 0, 0));
+    onComplete?.(confirmed);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hour, minute]);
+  }, [confirmed]);
 
-  // 시·분 선택 완료 여부를 부모에 알린다(저장 직전 검증용).
-  const selectedComplete = hour !== null && minute !== null;
-  useEffect(() => {
-    onComplete?.(selectedComplete);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedComplete]);
-
-  const incomplete = !disabled && !selectedComplete;
-
-  const selectStyle: any = {
-    flex: 1,
-    minWidth: 0,
-    height: 24,
-    border: 0,
-    padding: "0 4px",
-    margin: 0,
-    fontSize: 15,
-    color: "inherit",
-    backgroundColor: "transparent",
-    cursor: disabled ? "default" : "pointer",
-    appearance: "none",
-    WebkitAppearance: "none",
-    MozAppearance: "none",
-    textAlign: "center",
-  };
+  const fieldText = isTimeFieldConfirmedText(confirmed, value, t("datePicker.timePlaceholder"));
 
   return (
-    <View style={[style, disabled && { opacity: 0.4 }]}>
-      {/* 스크린리더용: 표시 문구 전체를 읽어 준다. */}
-      <Text style={textStyle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {displayText}
-      </Text>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-          <View style={{ flex: 1 }}>
-            {createElement(
-              "select",
-              {
-                value: hour === null ? "" : String(hour),
-                disabled,
-                "aria-label": t("datePicker.hour"),
-                onChange: (e: any) => {
-                  const v = String(e?.target?.value ?? "");
-                  setHour(v === "" ? null : Number(v));
-                },
-                style: selectStyle,
-              },
-              [
-                createElement("option", { key: "empty", value: "" }, t("datePicker.hourPlaceholder")),
-                ...HOURS.map((h) =>
-                  createElement("option", { key: h, value: String(h) }, pad(h)),
-                ),
-              ],
-            )}
-          </View>
-          <Text style={{ fontSize: 15, marginLeft: 2 }}>{t("datePicker.hourUnit")}</Text>
-        </View>
-        <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-          <View style={{ flex: 1 }}>
-            {createElement(
-              "select",
-              {
-                value: minute === null ? "" : String(minute),
-                disabled,
-                "aria-label": t("datePicker.minute"),
-                onChange: (e: any) => {
-                  const v = String(e?.target?.value ?? "");
-                  setMinute(v === "" ? null : Number(v));
-                },
-                style: selectStyle,
-              },
-              [
-                createElement("option", { key: "empty", value: "" }, t("datePicker.minutePlaceholder")),
-                ...MINUTES.map((m) =>
-                  createElement("option", { key: m, value: String(m) }, pad(m)),
-                ),
-              ],
-            )}
-          </View>
-          <Text style={{ fontSize: 15, marginLeft: 2 }}>{t("datePicker.minuteUnit")}</Text>
-        </View>
-      </View>
-      {disabled && (
-        <Text style={[textStyle, { fontSize: 13, opacity: 0.8 }]}>{displayText}</Text>
+    <>
+      <TouchableOpacity
+        style={[style, disabled && { opacity: 0.4 }]}
+        disabled={disabled}
+        onPress={() => {
+          if (Platform.OS === "web") {
+            // 텔레그램 웹뷰 터치 씹힘 방지: 포커스 해제 후 약간의 지연(날짜 분기와 동일)
+            if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+              document.activeElement.blur();
+            }
+            setTimeout(() => setShowSheet(true), 50);
+          } else {
+            setShowSheet(true);
+          }
+        }}
+      >
+        <Text style={[textStyle, !confirmed && !disabled && { opacity: 0.5 }]}>{fieldText}</Text>
+      </TouchableOpacity>
+
+      {showSheet && (
+        <BirthTimeSheet
+          visible={showSheet}
+          selected={{ hour: value.getHours(), minute: value.getMinutes() }}
+          onClose={() => setShowSheet(false)}
+          onConfirm={(h, m) => {
+            // 확인 시점에 확정 상태를 함께 세팅한다(값 비교로 추론하지 않음).
+            setConfirmed(true);
+            onChange(new Date(2000, 0, 1, h, m));
+          }}
+        />
       )}
-      {incomplete && (
-        <Text style={{ fontSize: 12, marginTop: 4, opacity: 0.8 }}>{t("datePicker.timeIncomplete")}</Text>
-      )}
-    </View>
+    </>
   );
 }
 
-export function DateTimeField({ mode, value, onChange, displayText, disabled, style, textStyle, onComplete }: Props) {
+export function DateTimeField({ mode, value, onChange, displayText, disabled, style, textStyle, onComplete, prefillHint }: Props) {
   const [showNative, setShowNative] = useState(false);
   const [showWheel, setShowWheel] = useState(false);
+  const t = useT();
 
   // =========================================================
   // 1. 날짜(mode="date") 선택: 웹/앱 상관없이 무조건 휠 피커 사용!
@@ -232,19 +212,26 @@ export function DateTimeField({ mode, value, onChange, displayText, disabled, st
 
   // =========================================================
   // 2. 시간(mode="time") 선택
-  //    - 웹: 보이는 시/분 <select> 두 개 (투명 overlay input 제거)
+  //    - 웹: 날짜 분기와 같은 "한 칸 필드 + 바닥 시트(BirthTimeSheet)" 방식
   //    - 네이티브: 기존 DateTimePicker 스피너 유지
   // =========================================================
   if (Platform.OS === "web") {
+    // "시간을 몰라요" 스위치가 켜지면 필드를 비활성화하고 기존 안내 문구를 그대로 보여 준다.
+    if (disabled) {
+      return (
+        <TouchableOpacity style={[style, { opacity: 0.4 }]} disabled>
+          <Text style={textStyle}>{displayText || t("birthInput.timeUnknown")}</Text>
+        </TouchableOpacity>
+      );
+    }
     return (
       <WebTimeField
         value={value}
         onChange={onChange}
-        displayText={displayText}
-        disabled={disabled}
         style={style}
         textStyle={textStyle}
         onComplete={onComplete}
+        prefillHint={prefillHint}
       />
     );
   }

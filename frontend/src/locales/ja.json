@@ -377,11 +377,11 @@
     "daySuffix": "日",
     "hour": "時",
     "minute": "分",
-    "hourUnit": "時",
-    "minuteUnit": "分",
-    "hourPlaceholder": "時を選択",
-    "minutePlaceholder": "分を選択",
-    "timeIncomplete": "時と分を両方選んでください。わからない場合は「時間不明」をオンにしてください。"
+    "timeIncomplete": "時と分を両方選んでください。わからない場合は「時間不明」をオンにしてください。",
+    "timePlaceholder": "出生時間を選択してください",
+    "timeTitle": "出生時間を選択",
+    "hourSuffix": "時",
+    "minuteSuffix": "分"
   },
   "splash": {
     "brand": "結",

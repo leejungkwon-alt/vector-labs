@@ -377,11 +377,11 @@
     "daySuffix": "",
     "hour": "Hora",
     "minute": "Minuto",
-    "hourUnit": "h",
-    "minuteUnit": "min",
-    "hourPlaceholder": "Elegir hora",
-    "minutePlaceholder": "Elegir minuto",
-    "timeIncomplete": "Selecciona la hora y los minutos. Si no lo sabes, activa \"Hora desconocida\"."
+    "timeIncomplete": "Selecciona la hora y los minutos. Si no lo sabes, activa \"Hora desconocida\".",
+    "timePlaceholder": "Selecciona tu hora de nacimiento",
+    "timeTitle": "Seleccionar hora de nacimiento",
+    "hourSuffix": "h",
+    "minuteSuffix": "min"
   },
   "splash": {
     "brand": "Gyeol",

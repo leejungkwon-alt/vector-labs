@@ -100,12 +100,8 @@ export default function CompatibilityScreen() {
   const [partnerDate, setPartnerDate] = useState(new Date(1995, 9, 24));
   const [partnerTime, setPartnerTime] = useState(new Date(2000, 0, 1, 12, 0));
   const [unknownTime, setUnknownTime] = useState(true);
-  // 웹 시/분 <select> 에서 시·분을 모두 골랐는지 (DateTimeField.onComplete 가 알려 줌).
-  //  partnerTime 이 바뀌면(사용자 선택) 선택된 것으로 갱신한다.
+  // 시간 확정 여부(DateTimeField.onComplete 가 알려 줌). partnerTime 기본값은 "미확정".
   const [timeSelected, setTimeSelected] = useState(false);
-  useEffect(() => {
-    if (!unknownTime) setTimeSelected(true);
-  }, [partnerTime]);
   
   const [city, setCity] = useState("seoul");
   const [showCityModal, setShowCityModal] = useState(false);

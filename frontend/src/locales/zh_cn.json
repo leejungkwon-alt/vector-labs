@@ -377,11 +377,11 @@
     "daySuffix": "日",
     "hour": "时",
     "minute": "分",
-    "hourUnit": "时",
-    "minuteUnit": "分",
-    "hourPlaceholder": "选择时",
-    "minutePlaceholder": "选择分",
-    "timeIncomplete": "请同时选择时和分。如果不清楚，请打开“时间未知”。"
+    "timeIncomplete": "请同时选择时和分。如果不清楚，请打开“时间未知”。",
+    "timePlaceholder": "请选择出生时间",
+    "timeTitle": "选择出生时间",
+    "hourSuffix": "时",
+    "minuteSuffix": "分"
   },
   "splash": {
     "brand": "结",
